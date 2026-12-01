@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Bruno: ours",
+    "abeilles: abeille"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il cherche du miel",
+      "mot": "Il",
+      "attendu": "bruno"
+    },
+    {
+      "phrase": "Elles bourdonnent",
+      "mot": "Elles",
+      "attendu": "abeilles"
+    },
+    {
+      "phrase": "peur d'elles",
+      "mot": "elles",
+      "attendu": "abeilles"
+    },
+    {
+      "phrase": "et il s'enfuit",
+      "mot": "il",
+      "attendu": "bruno"
+    }
+  ]
+}

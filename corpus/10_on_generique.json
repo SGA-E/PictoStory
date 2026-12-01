@@ -1,0 +1,27 @@
+{
+  "personnages": [
+    "Maël"
+  ],
+  "reprises": [
+    {
+      "phrase": "On dit",
+      "mot": "On",
+      "attendu": null
+    },
+    {
+      "phrase": "qu'elles sont",
+      "mot": "elles",
+      "attendu": "étoile"
+    },
+    {
+      "phrase": "Elles brillent",
+      "mot": "Elles",
+      "attendu": "étoile"
+    },
+    {
+      "phrase": "Maël les compte",
+      "mot": "les",
+      "attendu": "étoile"
+    }
+  ]
+}

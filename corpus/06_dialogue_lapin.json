@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Caramel: lapin",
+    "Zoé"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il lui dit",
+      "mot": "Il",
+      "attendu": "caramel"
+    },
+    {
+      "phrase": "Il lui dit",
+      "mot": "lui",
+      "attendu": "zoé"
+    },
+    {
+      "phrase": "Je voudrais une carotte",
+      "mot": "Je",
+      "attendu": "caramel"
+    },
+    {
+      "phrase": "Je vais t'en donner",
+      "mot": "Je",
+      "attendu": "zoé"
+    }
+  ]
+}

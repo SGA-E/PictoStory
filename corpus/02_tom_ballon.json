@@ -1,0 +1,22 @@
+{
+  "personnages": [
+    "Tom"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il est tout neuf",
+      "mot": "Il",
+      "attendu": "ballon"
+    },
+    {
+      "phrase": "Tom le lance",
+      "mot": "le",
+      "attendu": "ballon"
+    },
+    {
+      "phrase": "Il flotte",
+      "mot": "Il",
+      "attendu": "ballon"
+    }
+  ]
+}

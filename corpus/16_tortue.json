@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Tortue",
+    "Lièvre"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il s'arrête",
+      "mot": "Il",
+      "attendu": "lièvre"
+    },
+    {
+      "phrase": "Elle ne s'arrête",
+      "mot": "Elle",
+      "attendu": "tortue"
+    },
+    {
+      "phrase": "elle gagne",
+      "mot": "elle",
+      "attendu": "tortue"
+    }
+  ]
+}

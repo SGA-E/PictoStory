@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Emma",
+    "maman: mère"
+  ],
+  "reprises": [
+    {
+      "phrase": "Emma lui demande",
+      "mot": "lui",
+      "attendu": "maman"
+    },
+    {
+      "phrase": "Je peux",
+      "mot": "Je",
+      "attendu": "emma"
+    },
+    {
+      "phrase": "et elle lui donne",
+      "mot": "elle",
+      "attendu": "maman"
+    }
+  ]
+}

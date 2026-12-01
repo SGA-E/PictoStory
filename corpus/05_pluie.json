@@ -1,0 +1,27 @@
+{
+  "personnages": [
+    "Léo"
+  ],
+  "reprises": [
+    {
+      "phrase": "il pleut",
+      "mot": "il",
+      "attendu": null
+    },
+    {
+      "phrase": "Il saute",
+      "mot": "Il",
+      "attendu": "léo"
+    },
+    {
+      "phrase": "Il faut rentrer",
+      "mot": "Il",
+      "attendu": null
+    },
+    {
+      "phrase": "Léo les retire",
+      "mot": "les",
+      "attendu": "botte"
+    }
+  ]
+}

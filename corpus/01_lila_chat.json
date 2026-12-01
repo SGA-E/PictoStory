@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Lila",
+    "Pompon: chat"
+  ],
+  "reprises": [
+    {
+      "phrase": "Chaque soir, elle",
+      "mot": "elle",
+      "attendu": "lila"
+    },
+    {
+      "phrase": "elle lui donne",
+      "mot": "lui",
+      "attendu": "pompon"
+    },
+    {
+      "phrase": "Ensuite, il se couche",
+      "mot": "il",
+      "attendu": "pompon"
+    },
+    {
+      "phrase": "Lila le caresse",
+      "mot": "le",
+      "attendu": "pompon"
+    }
+  ]
+}

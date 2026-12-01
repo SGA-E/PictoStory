@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Nina",
+    "Mamie Rose: grand-mère"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle sort du four",
+      "mot": "Elle",
+      "attendu": "tarte"
+    },
+    {
+      "phrase": "Nina la goûte",
+      "mot": "la",
+      "attendu": "tarte"
+    },
+    {
+      "phrase": "Elle est délicieuse",
+      "mot": "Elle",
+      "attendu": "tarte"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Bulle: poisson",
+    "Inès"
+  ],
+  "reprises": [
+    {
+      "phrase": "Inès le nettoie",
+      "mot": "le",
+      "attendu": "bocal"
+    },
+    {
+      "phrase": "Elle change l'eau",
+      "mot": "Elle",
+      "attendu": "inès"
+    },
+    {
+      "phrase": "Elle est froide",
+      "mot": "Elle",
+      "attendu": "eau"
+    }
+  ]
+}
