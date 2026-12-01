@@ -74,6 +74,44 @@ def add_known_characters(nlp: Language, known: list[KnownCharacter]) -> None:
     ruler.add_patterns([{"label": "PER", "pattern": n} for n in names if n not in existing])
 
 
+CLITIC_FORMS = {"le", "la", "l'", "les"}
+
+
+def fix_object_pronouns(doc: Doc, nlp: Language) -> list[int]:
+    """Corrige « Lucas la boit » : spaCy y lit souvent un article + un nom (« la boit »).
+
+    Test : on réanalyse « il boit… » puis « Lucas boit… ». Si le mot suivant
+    devient un verbe, c'était un pronom complément suivi d'un verbe.
+    Les étiquettes du document sont corrigées sur place.
+    Renvoie les indices des pronoms corrigés.
+    """
+    fixed = []
+    for tok in doc[1:-1]:
+        nxt, prev = doc[tok.i + 1], doc[tok.i - 1]
+        if tok.pos_ != "DET" or tok.text.lower() not in CLITIC_FORMS:
+            continue
+        if nxt.pos_ not in {"NOUN", "ADJ"} or prev.pos_ not in {"PROPN", "PRON", "NOUN"}:
+            continue
+        # Deux réanalyses : « il boit… » et la phrase sans le petit mot (« Lucas boit… »).
+        # Avec un sujet pronom ou sans article, spaCy reconnaît mieux le verbe.
+        rest = doc[nxt.i : tok.sent.end].text
+        before = doc[tok.sent.start : tok.i].text
+        verb = None
+        for probe_text, position in ((f"il {rest}", 1), (f"{before} {rest}", tok.i - tok.sent.start)):
+            probe = nlp(probe_text)
+            if position < len(probe) and probe[position].text == nxt.text and probe[position].pos_ in {"VERB", "AUX"}:
+                verb = probe[position]
+                break
+        if verb is not None:
+            tok.pos_ = "PRON"
+            tok.dep_ = "obj"
+            nxt.pos_ = verb.pos_
+            nxt.lemma_ = verb.lemma_
+            nxt.morph = verb.morph
+            fixed.append(tok.i)
+    return fixed
+
+
 def _morph(token, key: str) -> str | None:
     values = token.morph.get(key)
     return values[0] if values else None
