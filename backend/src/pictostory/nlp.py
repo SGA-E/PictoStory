@@ -193,6 +193,31 @@ def _is_impersonal(tok) -> bool:
     return verb.lemma_ in IMPERSONAL_VERBS
 
 
+OBJECT_PRONOUNS = {"le", "la", "l'", "les", "lui", "leur"}
+
+
+def clause_subject(tok, references: dict[int, str]) -> str | None:
+    """Personnage sujet du verbe d'un pronom complément (« Sami l'aide » → Sami).
+
+    En français, « le », « la », « lui »... ne peuvent pas désigner le sujet de
+    leur propre verbe (sinon on dirait « se »). On remonte au plus 3 mots
+    en arrière dans la même proposition pour trouver ce sujet.
+    """
+    if tok.text.lower() not in OBJECT_PRONOUNS:
+        return None
+    for prev in reversed(doc_slice(tok, 3)):
+        if prev.text in {",", ";", ":", ".", "!", "?"} or prev.pos_ == "CCONJ":
+            break
+        if prev.i in references:
+            return references[prev.i]
+    return None
+
+
+def doc_slice(tok, width: int):
+    start = max(tok.sent.start, tok.i - width)
+    return list(tok.doc[start : tok.i])
+
+
 def resolve_pronouns(doc: Doc, characters: list[Character], token_to_char: dict[int, str]) -> dict[int, str]:
     """Relie chaque pronom de 3e personne au dernier personnage cité de même genre et nombre."""
     by_id = {c.id: c for c in characters}
@@ -218,7 +243,8 @@ def resolve_pronouns(doc: Doc, characters: list[Character], token_to_char: dict[
             same_gender = gender is None or c.gender is None or c.gender == gender
             return same_number and same_gender
 
-        target = next((cid for cid in recent if compatible(cid)), None)
+        subject = clause_subject(tok, resolved)
+        target = next((cid for cid in recent if compatible(cid) and cid != subject), None)
         if target:
             resolved[tok.i] = target
     return resolved

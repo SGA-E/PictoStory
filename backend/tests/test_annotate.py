@@ -121,3 +121,14 @@ def test_article_laisse_tel_quel(phrase):
 
     nlp = load_nlp()
     assert fix_object_pronouns(nlp(phrase), nlp) == []
+
+
+@pytest.mark.needs_model
+def test_pronom_complement_ne_designe_pas_le_sujet():
+    story = annotate_story(
+        "Hugo tombe. Sami l'aide à se relever.",
+        PROVIDER,
+        known_characters=["Hugo", "Sami"],
+    )
+    (l_,) = tokens(story, "l'")
+    assert l_.character_id == "hugo"

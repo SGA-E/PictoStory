@@ -22,7 +22,7 @@ import httpx
 from spacy.tokens import Doc
 
 from .models import Character
-from .nlp import FIRST_PERSON_PRONOUNS, THIRD_PERSON_PRONOUNS, _is_impersonal, _morph, dialogue_tokens
+from .nlp import FIRST_PERSON_PRONOUNS, clause_subject, THIRD_PERSON_PRONOUNS, _is_impersonal, _morph, dialogue_tokens
 
 log = logging.getLogger(__name__)
 
@@ -129,14 +129,24 @@ def _compatible(tok, gender: str | None, number: str | None) -> bool:
     return (gender is None or g is None or g == gender) and (number is None or n is None or n == number)
 
 
-def build_options(doc: Doc, pronoun, characters: list[Character], seen: list[str], token_to_char: dict[int, str]) -> list[Option]:
+def build_options(
+    doc: Doc,
+    pronoun,
+    characters: list[Character],
+    seen: list[str],
+    token_to_char: dict[int, str],
+    references: dict[int, str] | None = None,
+) -> list[Option]:
     """Personnages déjà cités et noms compatibles des phrases proches, puis « sens général »."""
     by_id = {c.id: c for c in characters}
     first_person = pronoun.text.lower() in FIRST_PERSON_PRONOUNS
     gender, number = (None, None) if first_person else (_morph(pronoun, "Gender"), _morph(pronoun, "Number"))
     options: list[Option] = []
 
+    subject = clause_subject(pronoun, references or token_to_char)
     for cid in seen:
+        if cid == subject:
+            continue  # « Sami l'aide » : « l' » ne peut pas être Sami
         c = by_id[cid]
         if first_person or (
             (gender is None or c.gender is None or c.gender == gender)
@@ -208,7 +218,7 @@ def refine_with_llm(
         if not (third or first):
             continue  # « on » n'est pas soumis au LLM : il reste générique
 
-        options = build_options(doc, tok, characters, seen, token_to_char)
+        options = build_options(doc, tok, characters, seen, token_to_char, references)
         if len(options) <= 2 and tok.i in references:
             continue  # un seul référent possible : les règles suffisent
 
