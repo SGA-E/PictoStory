@@ -101,6 +101,10 @@ def test_nettoyage_ocr():
         ("Tom le lance très haut.", "le"),
         ("Leur père les surveille.", "les"),
         ("Sami l'aide à se relever.", "l'"),
+        ("Lila le caresse doucement.", "le"),
+        ("Nina la goûte tout de suite.", "la"),
+        ("Papa le gonfle.", "le"),
+        ("Pirate la garde entre ses pattes.", "la"),
     ],
 )
 def test_pronom_complement_corrige(phrase, pronom):
@@ -115,7 +119,9 @@ def test_pronom_complement_corrige(phrase, pronom):
 
 
 @pytest.mark.needs_model
-@pytest.mark.parametrize("phrase", ["Tom le lion dort.", "Lila mange la pomme."])
+@pytest.mark.parametrize(
+    "phrase", ["Tom le lion dort.", "Lila mange la pomme.", "Lila la sorcière."]
+)
 def test_article_laisse_tel_quel(phrase):
     from pictostory.nlp import fix_object_pronouns, load_nlp
 

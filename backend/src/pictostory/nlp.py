@@ -90,7 +90,30 @@ def fix_object_pronouns(doc: Doc, nlp: Language) -> list[int]:
         nxt, prev = doc[tok.i + 1], doc[tok.i - 1]
         if tok.pos_ != "DET" or tok.text.lower() not in CLITIC_FORMS:
             continue
-        if nxt.pos_ not in {"NOUN", "ADJ"} or prev.pos_ not in {"PROPN", "PRON", "NOUN"}:
+        if prev.pos_ not in {"PROPN", "PRON", "NOUN"}:
+            continue
+        # « Louise les montre » : spaCy a vu le verbe mais pas le pronom.
+        if nxt.pos_ in {"VERB", "AUX"}:
+            tok.pos_, tok.dep_ = "PRON", "obj"
+            fixed.append(tok.i)
+            continue
+        is_word = nxt.is_alpha and not (nxt.pos_ == "PROPN" and nxt.text[0].isupper())
+        if nxt.pos_ not in {"NOUN", "ADJ", "PROPN"} or not is_word:
+            continue
+        # « Papa le gonfle. » : une phrase sans aucun verbe. Le mot après « le »
+        # est forcément le verbe, même si aucune réanalyse ne le reconnaît.
+        # Le mot suivant ne doit pas pouvoir être lui-même le verbe
+        # (« Tom le lion dort » : « dort » est mal étiqueté, mais c'est le verbe).
+        after = doc[nxt.i + 1] if nxt.i + 1 < len(doc) else None
+        after_ok = after is None or after.pos_ not in {"NOUN", "PROPN", "ADJ", "VERB", "AUX"}
+        lemma = _guess_verb_lemma(nxt.text)
+        if after_ok and _is_known_verb(nlp, lemma) and not any(t.pos_ in {"VERB", "AUX"} for t in tok.sent):
+            tok.pos_, tok.dep_ = "PRON", "obj"
+            nxt.pos_ = "VERB"
+            nxt.lemma_ = lemma
+            fixed.append(tok.i)
+            continue
+        if nxt.pos_ not in {"NOUN", "ADJ"}:
             continue
         # Deux réanalyses : « il boit… » et la phrase sans le petit mot (« Lucas boit… »).
         # Avec un sujet pronom ou sans article, spaCy reconnaît mieux le verbe.
@@ -110,6 +133,23 @@ def fix_object_pronouns(doc: Doc, nlp: Language) -> list[int]:
             nxt.morph = verb.morph
             fixed.append(tok.i)
     return fixed
+
+
+def _guess_verb_lemma(form: str) -> str:
+    """Infinitif probable d'un verbe du 1er groupe au présent (« gonfle » → « gonfler »)."""
+    low = form.lower()
+    if low.endswith("ent"):
+        low = low[:-2]
+    return low + "r" if low.endswith("e") else ""
+
+
+def _is_known_verb(nlp: Language, lemma: str) -> bool:
+    """Vrai si le dictionnaire du lemmatiseur de spaCy connaît ce verbe (« caresser » oui, « sorcièrer » non)."""
+    try:
+        index = nlp.get_pipe("lemmatizer").lookups.get_table("lemma_index")
+        return lemma in index["verb"]
+    except (KeyError, ValueError):
+        return False
 
 
 def _morph(token, key: str) -> str | None:
