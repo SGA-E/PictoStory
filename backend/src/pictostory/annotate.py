@@ -7,6 +7,7 @@ from .nlp import (
     CONTENT_POS,
     KnownCharacter,
     add_known_characters,
+    fix_object_pronouns,
     find_characters,
     load_nlp,
     resolve_pronouns,
@@ -31,6 +32,7 @@ def annotate_story(
     disambiguator = disambiguator or BaselineDisambiguator()
 
     doc = nlp(text)
+    fix_object_pronouns(doc, nlp)
     characters, token_to_char = find_characters(doc, known)
     references = resolve_pronouns(doc, characters, token_to_char)
     references = resolve_speakers(doc, references)

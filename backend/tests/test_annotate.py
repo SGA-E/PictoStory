@@ -91,3 +91,44 @@ def test_nettoyage_ocr():
     assert clean_text("Les renar-\ndeaux le\nsuivent.\n\nIls courent.") == (
         "Les renardeaux le suivent.\n\nIls courent."
     )
+
+
+@pytest.mark.needs_model
+@pytest.mark.parametrize(
+    "phrase, pronom",
+    [
+        ("Lucas la boit sans rien dire.", "la"),
+        ("Tom le lance très haut.", "le"),
+        ("Leur père les surveille.", "les"),
+        ("Sami l'aide à se relever.", "l'"),
+    ],
+)
+def test_pronom_complement_corrige(phrase, pronom):
+    from pictostory.nlp import fix_object_pronouns, load_nlp
+
+    nlp = load_nlp()
+    doc = nlp(phrase)
+    fixed = fix_object_pronouns(doc, nlp)
+    assert [doc[i].text for i in fixed] == [pronom]
+    assert doc[fixed[0]].pos_ == "PRON"
+    assert doc[fixed[0] + 1].pos_ in {"VERB", "AUX"}
+
+
+@pytest.mark.needs_model
+@pytest.mark.parametrize("phrase", ["Tom le lion dort.", "Lila mange la pomme."])
+def test_article_laisse_tel_quel(phrase):
+    from pictostory.nlp import fix_object_pronouns, load_nlp
+
+    nlp = load_nlp()
+    assert fix_object_pronouns(nlp(phrase), nlp) == []
+
+
+@pytest.mark.needs_model
+def test_pronom_complement_ne_designe_pas_le_sujet():
+    story = annotate_story(
+        "Hugo tombe. Sami l'aide à se relever.",
+        PROVIDER,
+        known_characters=["Hugo", "Sami"],
+    )
+    (l_,) = tokens(story, "l'")
+    assert l_.character_id == "hugo"
