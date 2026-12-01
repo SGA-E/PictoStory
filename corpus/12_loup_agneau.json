@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "loup",
+    "agneau"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il descend",
+      "mot": "Il",
+      "attendu": "loup"
+    },
+    {
+      "phrase": "Le loup le regarde",
+      "mot": "le",
+      "attendu": "agneau"
+    },
+    {
+      "phrase": "et il s'enfuit",
+      "mot": "il",
+      "attendu": "agneau"
+    }
+  ]
+}

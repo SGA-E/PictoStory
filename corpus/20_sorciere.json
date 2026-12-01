@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Ondine: sorcière",
+    "Lucas"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle prépare",
+      "mot": "Elle",
+      "attendu": "ondine"
+    },
+    {
+      "phrase": "Lucas la boit",
+      "mot": "la",
+      "attendu": "potion"
+    },
+    {
+      "phrase": "il devient",
+      "mot": "il",
+      "attendu": "lucas"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Adam",
+    "papa: père"
+  ],
+  "reprises": [
+    {
+      "phrase": "Papa le gonfle",
+      "mot": "le",
+      "attendu": "vélo"
+    },
+    {
+      "phrase": "et il roule",
+      "mot": "il",
+      "attendu": "adam"
+    },
+    {
+      "phrase": "Papa l'applaudit",
+      "mot": "l'",
+      "attendu": "adam"
+    }
+  ]
+}

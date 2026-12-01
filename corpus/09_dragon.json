@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Flamme: dragon",
+    "chevalier"
+  ],
+  "reprises": [
+    {
+      "phrase": "quand il a peur",
+      "mot": "il",
+      "attendu": "flamme"
+    },
+    {
+      "phrase": "Il veut seulement",
+      "mot": "Il",
+      "attendu": "chevalier"
+    },
+    {
+      "phrase": "Flamme l'écoute",
+      "mot": "l'",
+      "attendu": "chevalier"
+    }
+  ]
+}

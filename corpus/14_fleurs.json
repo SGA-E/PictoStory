@@ -1,0 +1,22 @@
+{
+  "personnages": [
+    "Louise"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle les arrose",
+      "mot": "les",
+      "attendu": "graine"
+    },
+    {
+      "phrase": "elles deviennent",
+      "mot": "elles",
+      "attendu": "graine"
+    },
+    {
+      "phrase": "Louise les montre",
+      "mot": "les",
+      "attendu": "fleur"
+    }
+  ]
+}

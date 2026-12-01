@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Jade",
+    "Chloé"
+  ],
+  "reprises": [
+    {
+      "phrase": "Chloé la colorie",
+      "mot": "la",
+      "attendu": "maison"
+    },
+    {
+      "phrase": "Ensuite, elle",
+      "mot": "elle",
+      "attendu": "chloé"
+    },
+    {
+      "phrase": "elle l'accroche",
+      "mot": "l'",
+      "attendu": "maison"
+    }
+  ]
+}

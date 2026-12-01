@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "la maîtresse: maîtresse",
+    "élèves: élève"
+  ],
+  "reprises": [
+    {
+      "phrase": "Les élèves l'écoutent",
+      "mot": "l'",
+      "attendu": "la-maîtresse"
+    },
+    {
+      "phrase": "Ils adorent",
+      "mot": "Ils",
+      "attendu": "élèves"
+    },
+    {
+      "phrase": "elle leur pose",
+      "mot": "elle",
+      "attendu": "la-maîtresse"
+    },
+    {
+      "phrase": "elle leur pose",
+      "mot": "leur",
+      "attendu": "élèves"
+    }
+  ]
+}

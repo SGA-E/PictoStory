@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Pirate: chien",
+    "chiots: chiot"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il veille",
+      "mot": "Il",
+      "attendu": "pirate"
+    },
+    {
+      "phrase": "Ils jouent",
+      "mot": "Ils",
+      "attendu": "chiots"
+    },
+    {
+      "phrase": "Pirate la garde",
+      "mot": "la",
+      "attendu": "balle"
+    },
+    {
+      "phrase": "Les chiots le poursuivent",
+      "mot": "le",
+      "attendu": "pirate"
+    }
+  ]
+}

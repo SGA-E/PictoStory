@@ -1,0 +1,27 @@
+{
+  "personnages": [
+    "Paul"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il neige",
+      "mot": "Il",
+      "attendu": null
+    },
+    {
+      "phrase": "Il lui met",
+      "mot": "Il",
+      "attendu": "paul"
+    },
+    {
+      "phrase": "Il lui met",
+      "mot": "lui",
+      "attendu": "bonhomme"
+    },
+    {
+      "phrase": "et il fond",
+      "mot": "il",
+      "attendu": "bonhomme"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "personnages": [
+    "Hugo",
+    "Sami"
+  ],
+  "reprises": [
+    {
+      "phrase": "Sami l'aide",
+      "mot": "l'",
+      "attendu": "hugo"
+    },
+    {
+      "phrase": "Il pleure un peu",
+      "mot": "Il",
+      "attendu": "hugo"
+    }
+  ]
+}
