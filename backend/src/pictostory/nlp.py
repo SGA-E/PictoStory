@@ -199,6 +199,7 @@ def find_characters(
     )
     recurring = {lemma for lemma, n in subject_nouns.items() if n >= min_subject_count}
 
+    gender_from_noun: set[str] = set()
     for tok in doc:
         if tok.pos_ != "NOUN" or tok.i in token_to_char:
             continue
@@ -215,7 +216,11 @@ def find_characters(
         # « les jeunes renards » (pluriel) ne désigne pas Ruset le renard (singulier).
         if char.number and _morph(tok, "Number") and char.number != _morph(tok, "Number"):
             continue
-        char.gender = char.gender or _morph(tok, "Gender")
+        # Le genre d'un nom commun (« le dragon ») est plus sûr que celui que spaCy
+        # devine pour un prénom (« Flamme », lu comme féminin).
+        if cid not in gender_from_noun and _morph(tok, "Gender"):
+            char.gender = _morph(tok, "Gender")
+            gender_from_noun.add(cid)
         char.number = char.number or _morph(tok, "Number")
         token_to_char[tok.i] = cid
 

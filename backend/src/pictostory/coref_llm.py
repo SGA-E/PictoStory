@@ -27,12 +27,13 @@ from .nlp import FIRST_PERSON_PRONOUNS, clause_subject, THIRD_PERSON_PRONOUNS, _
 log = logging.getLogger(__name__)
 
 DEFAULT_OLLAMA_MODEL = "qwen2.5:7b"
-CONTEXT_SENTENCES = 2  # phrases précédentes montrées au LLM
+CONTEXT_SENTENCES = 3  # phrases précédentes montrées au LLM (« Léo met ses bottes… » trois phrases avant « Léo les retire »)
 
 SYSTEM_PROMPT = (
     "Tu aides un enfant à comprendre une histoire. On te montre un extrait où un mot "
-    "est entouré de [[ ]]. Tu dois dire à qui ou à quoi ce mot renvoie, en choisissant "
-    "un numéro dans la liste. Réponds uniquement en JSON."
+    "est entouré de [[ ]], puis plusieurs façons de réécrire la dernière phrase en "
+    "remplaçant ce mot. Choisis le numéro de la phrase qui a du sens et qui dit la même "
+    "chose que l'histoire. Réponds uniquement en JSON."
 )
 
 
@@ -119,9 +120,69 @@ class Option:
     label: str
     character_id: str | None = None
     referent: str | None = None  # lemme d'un nom qui n'est pas un personnage
+    phrase: str | None = None  # groupe qui remplace le pronom : « le ballon », « Tom »
 
 
 GENERIC = Option(label="personne ou rien en particulier (sens général)")
+
+VOWELS = "aàâeéèêëiîïoôuùûyh"
+
+
+def definite(noun: str, gender: str | None, number: str | None) -> str:
+    """« ballon » → « le ballon », « eau » → « l'eau », « bottes » → « les bottes »."""
+    if number == "Plur":
+        return f"les {noun}"
+    if noun[:1].lower() in VOWELS:
+        return f"l'{noun}"
+    return f"{'la' if gender == 'Fem' else 'le'} {noun}"
+
+
+def _character_phrase(c: Character) -> str:
+    if any(w[:1].isupper() for w in c.name.split()):
+        return c.name
+    words = c.name.split()
+    if words and words[0].lower() in {"le", "la", "les", "l'", "un", "une", "des"}:
+        return c.name
+    return definite(c.name, c.gender, c.number)
+
+
+def substitute(doc: Doc, pronoun, phrase: str) -> str:
+    """Réécrit la phrase du pronom en le remplaçant par `phrase`.
+
+    « Il est tout neuf. » → « Le ballon est tout neuf. »
+    « Papa le gonfle. » → « Papa gonfle le vélo. »
+    « Il lui met une carotte. » → « Il met au bonhomme une carotte. »
+    """
+    sent = pronoun.sent
+    word = pronoun.text.lower()
+    is_object = word in {"le", "la", "l'", "les", "lui", "leur"} and pronoun.dep_ != "nsubj"
+    verb = None
+    if is_object:
+        verb = next((t for t in doc[pronoun.i + 1 : sent.end] if t.pos_ in {"VERB", "AUX"}), None)
+        if verb is None and pronoun.i + 1 < sent.end:
+            verb = doc[pronoun.i + 1]
+    inserted = phrase
+    if word in {"lui", "leur"}:
+        inserted = "au " + phrase[3:] if phrase.startswith("le ") else "aux " + phrase[4:] if phrase.startswith("les ") else f"à {phrase}"
+    parts: list[str] = []
+    for tok in sent:
+        if tok.i == pronoun.i:
+            if not is_object:
+                text = phrase[:1].upper() + phrase[1:] if tok.i == sent.start else phrase
+                parts.append(text + tok.whitespace_)
+            continue
+        text = tok.text
+        if tok.i == pronoun.i - 1 and text.lower() in {"qu'", "qu’"} and not is_object:
+            text = text[:2] + "e"  # « qu'elles sont » → « que les étoiles sont »
+            parts.append(text + " ")
+            continue
+        parts.append(text + (tok.whitespace_ or ("" if tok.text.endswith("'") else "")))
+        if verb is not None and tok.i == verb.i:
+            if not tok.whitespace_:
+                parts[-1] += " "
+            parts.append(inserted + tok.whitespace_)
+            parts[-2] = parts[-2].rstrip() + " "
+    return " ".join("".join(parts).split())
 
 
 def _compatible(tok, gender: str | None, number: str | None) -> bool:
@@ -152,7 +213,7 @@ def build_options(
             (gender is None or c.gender is None or c.gender == gender)
             and (number is None or c.number is None or c.number == number)
         ):
-            options.append(Option(label=f"{c.name} (personnage)", character_id=cid))
+            options.append(Option(label=f"{c.name} (personnage)", character_id=cid, phrase=_character_phrase(c)))
 
     if not first_person:
         sents = list(doc.sents)
@@ -164,10 +225,17 @@ def build_options(
                 lemma = tok.lemma_.lower()
                 if lemma not in lemmas:
                     lemmas.add(lemma)
-                    options.append(Option(label=f"« {tok.text} »", referent=lemma))
+                    phrase = definite(tok.text.lower(), _morph(tok, "Gender"), _morph(tok, "Number"))
+                    options.append(Option(label=f"« {tok.text} »", referent=lemma, phrase=phrase))
 
     options.append(GENERIC)
     return options
+
+
+def _choice_line(doc: Doc, pronoun, option: Option) -> str:
+    if option.phrase is None:
+        return f"[[{pronoun.text}]] ne désigne personne ni rien en particulier (sens général)"
+    return substitute(doc, pronoun, option.phrase)
 
 
 def build_prompt(doc: Doc, pronoun, options: list[Option]) -> str:
@@ -180,10 +248,11 @@ def build_prompt(doc: Doc, pronoun, options: list[Option]) -> str:
         text = f"[[{tok.text}]]" if tok.i == pronoun.i else tok.text
         words.append(text + tok.whitespace_)
     extract = " ".join("".join(words).split())
-    choices = "\n".join(f"{n}. {o.label}" for n, o in enumerate(options, start=1))
+    choices = "\n".join(f"{n}. {_choice_line(doc, pronoun, o)}" for n, o in enumerate(options, start=1))
     return (
         f"Extrait :\n{extract}\n\n"
-        f"À qui ou à quoi renvoie [[{pronoun.text}]] ?\n{choices}\n\n"
+        f"À qui ou à quoi renvoie [[{pronoun.text}]] ? Quelle phrase dit la même chose que l'histoire ?\n"
+        f"{choices}\n\n"
         'Réponds en JSON : {"choix": <numéro>}'
     )
 

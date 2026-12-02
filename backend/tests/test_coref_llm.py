@@ -39,7 +39,8 @@ def test_llm_relie_un_pronom_a_une_chose():
     (elle,) = tokens(story, "Elle")
     assert elle.character_id is None
     assert elle.referent == "herbe"
-    assert "1. Blanquette (personnage)" in llm.prompts[0]
+    assert "1. Blanquette est savoureuse." in llm.prompts[0]
+    assert "2. L'herbe est savoureuse." in llm.prompts[0]
 
 
 @pytest.mark.needs_model
@@ -104,3 +105,34 @@ def test_erreur_ollama_comptee_et_mode_processeur():
     assert llm.calls == 1 and "CUDA" in llm.errors[0]
     assert b'"num_gpu": 0' in sent[0] or b'"num_gpu":0' in sent[0]
     assert llm.summary().endswith("0/1 réponses utilisables")
+
+
+@pytest.mark.needs_model
+@pytest.mark.parametrize(
+    "texte, pronom, groupe, attendu",
+    [
+        ("Tom trouve un ballon. Il est tout neuf.", "Il", "le ballon", "Le ballon est tout neuf."),
+        ("Adam a un vélo. Papa le gonfle.", "le", "le vélo", "Papa gonfle le vélo."),
+        ("Léo a des bottes. Léo les retire devant la porte.", "les", "les bottes", "Léo retire les bottes devant la porte."),
+        ("Paul fait un bonhomme. Il lui met une carotte.", "lui", "le bonhomme", "Il met au bonhomme une carotte."),
+        ("Maël regarde les étoiles. On dit qu'elles sont loin.", "elles", "les étoiles", "On dit que les étoiles sont loin."),
+    ],
+)
+def test_phrase_reecrite_pour_le_llm(texte, pronom, groupe, attendu):
+    import spacy
+    from pictostory.coref_llm import substitute
+    from pictostory.nlp import DEFAULT_MODEL, fix_object_pronouns
+
+    nlp = spacy.load(DEFAULT_MODEL)
+    doc = nlp(texte)
+    fix_object_pronouns(doc, nlp)
+    tok = [t for t in doc if t.text == pronom][-1]
+    assert substitute(doc, tok, groupe) == attendu
+
+
+def test_article_defini():
+    from pictostory.coref_llm import definite
+
+    assert definite("eau", "Fem", "Sing") == "l'eau"
+    assert definite("tarte", "Fem", "Sing") == "la tarte"
+    assert definite("bottes", "Fem", "Plur") == "les bottes"
