@@ -36,9 +36,7 @@ def annotate_story(
     characters, token_to_char = find_characters(doc, known)
     references = resolve_pronouns(doc, characters, token_to_char)
     references = resolve_speakers(doc, references)
-    referents: dict[int, str] = {}
-    if llm is not None:
-        references, referents = refine_with_llm(doc, characters, token_to_char, references, llm)
+    references, referents, status = refine_with_llm(doc, characters, token_to_char, references, llm)
 
     sentences = []
     for sent in doc.sents:
@@ -53,6 +51,10 @@ def annotate_story(
                 character_id=references.get(tok.i),
                 referent=referents.get(tok.i),
             )
+            if tok.i in status:
+                token.reference_sure = status[tok.i].sure
+                token.reference_options = status[tok.i].options
+                token.reference_agreement = status[tok.i].rules_and_llm_agree
             if tok.pos_ in CONTENT_POS:
                 token.candidates = provider.search(tok.lemma_)
                 token.pictogram, token.confidence = disambiguator.choose(

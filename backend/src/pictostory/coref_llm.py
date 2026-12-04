@@ -221,20 +221,33 @@ def build_prompt(doc: Doc, pronoun, options: list[Option]) -> str:
     )
 
 
+@dataclass
+class PronounStatus:
+    """Ce que l'enseignant voit pour un pronom : la réponse, si elle est sûre, et les autres choix."""
+
+    sure: bool
+    options: list[str]  # identifiants de personnages ou lemmes de noms possibles
+    rules_and_llm_agree: bool = False
+
+
 def refine_with_llm(
     doc: Doc,
     characters: list[Character],
     token_to_char: dict[int, str],
     references: dict[int, str],
-    llm: ChoiceLLM,
-) -> tuple[dict[int, str], dict[int, str]]:
+    llm: ChoiceLLM | None,
+) -> tuple[dict[int, str], dict[int, str], dict[int, PronounStatus]]:
     """Repose au LLM les pronoms qui ont plusieurs référents possibles.
 
-    Renvoie (personnage par token, référent non-personnage par token).
+    Renvoie (personnage par token, référent non-personnage par token, statut par pronom).
+    Un pronom est « sûr » s'il n'avait qu'un seul choix possible (règles, dialogue
+    ou ontologie). Sinon l'enseignant doit le vérifier. Sans LLM (llm=None), on
+    calcule seulement les statuts.
     Si le LLM ne répond pas, le résultat des règles est gardé.
     """
     references = dict(references)
     referents: dict[int, str] = {}
+    status: dict[int, PronounStatus] = {}
     in_dialogue = dialogue_tokens(doc)
     seen: list[str] = []
 
@@ -246,16 +259,26 @@ def refine_with_llm(
             seen.insert(0, cid)
             continue
         word = tok.text.lower()
+        if word == "on" and tok.pos_ == "PRON":
+            status[tok.i] = PronounStatus(sure=True, options=[])
+            continue
         third = tok.pos_ == "PRON" and word in THIRD_PERSON_PRONOUNS and not _is_impersonal(tok)
         first = word in FIRST_PERSON_PRONOUNS and tok.i in in_dialogue and tok.i not in references
+        if word in FIRST_PERSON_PRONOUNS and tok.i in in_dialogue and tok.i in references:
+            status[tok.i] = PronounStatus(sure=True, options=[references[tok.i]])  # « Je » d'une réplique
+            continue
         if not (third or first):
             continue  # « on » n'est pas soumis au LLM : il reste générique
 
         options = build_options(doc, tok, characters, seen, token_to_char, references)
-        if len(options) <= 2 and tok.i in references:
+        real = [o.character_id or o.referent for o in options if o is not GENERIC]
+        status[tok.i] = PronounStatus(sure=len(real) == 1, options=real)
+        if len(real) == 1 and third:
+            choice = 1  # un seul référent possible (« Maël les compte » : les étoiles) : pas besoin du LLM
+        elif llm is None:
+            continue
+        elif len(options) <= 2 and tok.i in references:
             continue  # un seul référent possible : les règles suffisent
-        if len(options) == 2 and requirement(tok) is not None:
-            choice = 1  # l'ontologie n'a laissé qu'un choix : pas besoin du LLM
         else:
             choice = llm.choose(build_prompt(doc, tok, options), len(options))
         if choice is None:
@@ -263,10 +286,11 @@ def refine_with_llm(
         picked = options[choice - 1]
         if picked is GENERIC and tok.i in references:
             continue  # « sens général » ne remplace pas un personnage trouvé par les règles
-        references.pop(tok.i, None)
+        rule_choice = references.pop(tok.i, None)
         if picked.character_id:
             references[tok.i] = picked.character_id
         elif picked.referent:
             referents[tok.i] = picked.referent
+        status[tok.i].rules_and_llm_agree = rule_choice is not None and rule_choice == picked.character_id
 
-    return references, referents
+    return references, referents, status

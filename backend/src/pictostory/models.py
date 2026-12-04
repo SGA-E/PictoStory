@@ -48,6 +48,11 @@ class Token:
     to_validate: bool = False
     character_id: str | None = None  # renseigné si le mot désigne un personnage
     referent: str | None = None  # pronom qui renvoie à une chose : lemme du nom (« herbe »)
+    # Pour un pronom : l'application est-elle sûre de ce qu'il désigne ? Sinon
+    # l'enseignant le vérifie, en choisissant parmi `reference_options`.
+    reference_sure: bool | None = None
+    reference_options: list[str] = field(default_factory=list)
+    reference_agreement: bool = False  # les règles et le LLM ont donné la même réponse
 
 
 @dataclass
@@ -63,3 +68,12 @@ class Story:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+    def validate_reference(self, sentence: int, token: int, choice: str | None) -> Token:
+        """L'enseignant choisit ce que désigne un pronom : un personnage, un nom, ou rien (None)."""
+        tok = self.sentences[sentence].tokens[token]
+        ids = {c.id for c in self.characters}
+        tok.character_id = choice if choice in ids else None
+        tok.referent = choice if choice is not None and choice not in ids else None
+        tok.reference_sure = True
+        return tok
