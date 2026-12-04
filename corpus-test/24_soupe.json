@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Papa",
+    "Noé"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle est trop chaude",
+      "mot": "Elle",
+      "attendu": "soupe"
+    },
+    {
+      "phrase": "il la mange",
+      "mot": "il",
+      "attendu": "noé"
+    },
+    {
+      "phrase": "il la mange",
+      "mot": "la",
+      "attendu": "soupe"
+    },
+    {
+      "phrase": "qu'elle est délicieuse",
+      "mot": "elle",
+      "attendu": "soupe"
+    }
+  ]
+}

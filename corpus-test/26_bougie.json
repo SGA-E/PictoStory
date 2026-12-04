@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Lina",
+    "Maman"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il est couvert",
+      "mot": "Il",
+      "attendu": "gâteau"
+    },
+    {
+      "phrase": "Elle s'éteint",
+      "mot": "Elle",
+      "attendu": "bougie"
+    },
+    {
+      "phrase": "et le partage",
+      "mot": "le",
+      "attendu": "gâteau"
+    }
+  ]
+}

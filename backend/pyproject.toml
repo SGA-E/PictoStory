@@ -24,6 +24,9 @@ pictostory = "pictostory.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+pictostory = ["data/*.tsv"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["needs_model: nécessite le modèle spaCy français"]

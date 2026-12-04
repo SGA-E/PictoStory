@@ -1,0 +1,27 @@
+{
+  "personnages": [
+    "Hugo"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il est passionnant",
+      "mot": "Il",
+      "attendu": "livre"
+    },
+    {
+      "phrase": "Elle s'éteint",
+      "mot": "Elle",
+      "attendu": "lampe"
+    },
+    {
+      "phrase": "Hugo la rallume",
+      "mot": "la",
+      "attendu": "lampe"
+    },
+    {
+      "phrase": "et il continue",
+      "mot": "il",
+      "attendu": "hugo"
+    }
+  ]
+}

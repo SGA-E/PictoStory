@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Sacha",
+    "Jules"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il flotte",
+      "mot": "Il",
+      "attendu": "bateau"
+    },
+    {
+      "phrase": "Le vent le pousse",
+      "mot": "le",
+      "attendu": "bateau"
+    },
+    {
+      "phrase": "de le perdre",
+      "mot": "le",
+      "attendu": "bateau"
+    },
+    {
+      "phrase": "et le ramène",
+      "mot": "le",
+      "attendu": "bateau"
+    }
+  ]
+}

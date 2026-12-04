@@ -22,6 +22,7 @@ import httpx
 from spacy.tokens import Doc
 
 from .models import Character
+from .ontology import characters_categories, noun_categories, possible, requirement
 from .nlp import FIRST_PERSON_PRONOUNS, clause_subject, THIRD_PERSON_PRONOUNS, _is_impersonal, _morph, dialogue_tokens
 
 log = logging.getLogger(__name__)
@@ -144,9 +145,13 @@ def build_options(
     options: list[Option] = []
 
     subject = clause_subject(pronoun, references or token_to_char)
+    required = requirement(pronoun)  # l'ontologie retire les choix impossibles
+    kinds = characters_categories(doc, characters, token_to_char) if required else {}
     for cid in seen:
         if cid == subject:
             continue  # « Sami l'aide » : « l' » ne peut pas être Sami
+        if required and not possible(kinds.get(cid), required):
+            continue  # « Il est tout neuf » : pas Tom
         c = by_id[cid]
         if first_person or (
             (gender is None or c.gender is None or c.gender == gender)
@@ -161,6 +166,8 @@ def build_options(
         lemmas = set()
         for tok in doc[window_start : pronoun.i]:
             if tok.pos_ == "NOUN" and tok.i not in token_to_char and _compatible(tok, gender, number):
+                if not possible(noun_categories(tok), required):
+                    continue  # « il fond » : pas le soleil
                 lemma = tok.lemma_.lower()
                 if lemma not in lemmas:
                     lemmas.add(lemma)
@@ -221,8 +228,10 @@ def refine_with_llm(
         options = build_options(doc, tok, characters, seen, token_to_char, references)
         if len(options) <= 2 and tok.i in references:
             continue  # un seul référent possible : les règles suffisent
-
-        choice = llm.choose(build_prompt(doc, tok, options), len(options))
+        if len(options) == 2 and requirement(tok) is not None:
+            choice = 1  # l'ontologie n'a laissé qu'un choix : pas besoin du LLM
+        else:
+            choice = llm.choose(build_prompt(doc, tok, options), len(options))
         if choice is None:
             continue
         picked = options[choice - 1]

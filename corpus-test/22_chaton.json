@@ -1,0 +1,33 @@
+{
+  "personnages": [
+    "Arthur",
+    "chaton"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il est tout mouillé",
+      "mot": "Il",
+      "attendu": "chaton"
+    },
+    {
+      "phrase": "Arthur le porte",
+      "mot": "le",
+      "attendu": "chaton"
+    },
+    {
+      "phrase": "Il miaule",
+      "mot": "Il",
+      "attendu": "chaton"
+    },
+    {
+      "phrase": "Arthur lui donne",
+      "mot": "lui",
+      "attendu": "chaton"
+    },
+    {
+      "phrase": "Le chaton le boit",
+      "mot": "le",
+      "attendu": "lait"
+    }
+  ]
+}
