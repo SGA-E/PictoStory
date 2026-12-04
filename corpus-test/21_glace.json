@@ -1,0 +1,22 @@
+{
+  "personnages": [
+    "Zoé"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle est très froide",
+      "mot": "Elle",
+      "attendu": "glace"
+    },
+    {
+      "phrase": "Zoé la lèche",
+      "mot": "la",
+      "attendu": "glace"
+    },
+    {
+      "phrase": "et elle coule",
+      "mot": "elle",
+      "attendu": "glace"
+    }
+  ]
+}

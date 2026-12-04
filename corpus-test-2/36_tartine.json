@@ -1,0 +1,38 @@
+{
+  "personnages": [
+    "Élio",
+    "Rocky"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il la pose",
+      "mot": "Il",
+      "attendu": "élio"
+    },
+    {
+      "phrase": "Il la pose",
+      "mot": "la",
+      "attendu": "tartine"
+    },
+    {
+      "phrase": "Il la renifle",
+      "mot": "Il",
+      "attendu": "rocky"
+    },
+    {
+      "phrase": "Il la renifle",
+      "mot": "la",
+      "attendu": "tartine"
+    },
+    {
+      "phrase": "il la vole",
+      "mot": "la",
+      "attendu": "tartine"
+    },
+    {
+      "phrase": "et il en prépare",
+      "mot": "il",
+      "attendu": "élio"
+    }
+  ]
+}

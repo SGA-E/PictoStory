@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "hibou",
+    "souris"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il a faim",
+      "mot": "Il",
+      "attendu": "hibou"
+    },
+    {
+      "phrase": "Il cherche",
+      "mot": "Il",
+      "attendu": "hibou"
+    },
+    {
+      "phrase": "et elle se cache",
+      "mot": "elle",
+      "attendu": "souris"
+    },
+    {
+      "phrase": "ne la trouve",
+      "mot": "la",
+      "attendu": "souris"
+    }
+  ]
+}

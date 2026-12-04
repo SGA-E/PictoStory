@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Nathan",
+    "Rose"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il glisse",
+      "mot": "Il",
+      "attendu": "nathan"
+    },
+    {
+      "phrase": "Rose le regarde",
+      "mot": "le",
+      "attendu": "nathan"
+    },
+    {
+      "phrase": "Elle a un peu peur",
+      "mot": "Elle",
+      "attendu": "rose"
+    },
+    {
+      "phrase": "mais elle essaie",
+      "mot": "elle",
+      "attendu": "rose"
+    }
+  ]
+}

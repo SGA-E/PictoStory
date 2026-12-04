@@ -104,3 +104,26 @@ def test_erreur_ollama_comptee_et_mode_processeur():
     assert llm.calls == 1 and "CUDA" in llm.errors[0]
     assert b'"num_gpu": 0' in sent[0] or b'"num_gpu":0' in sent[0]
     assert llm.summary().endswith("0/1 réponses utilisables")
+
+
+@pytest.mark.needs_model
+def test_nom_compose_et_antecedent_lointain_proposes():
+    llm = FakeLLM({})
+    annotate_story(
+        "Sacha pose un petit bateau sur l'eau. Il flotte bien. Le vent le pousse vers le milieu. "
+        "Sacha a peur de le perdre. Mila fabrique un cerf-volant. Il est rouge.",
+        InMemoryProvider(),
+        known_characters=["Sacha", "Mila"],
+        llm=llm,
+    )
+    perdre = next(p for p in llm.prompts if "[[le]] perdre" in p)
+    assert "« bateau »" in perdre
+    rouge = next(p for p in llm.prompts if "[[Il]] est rouge" in p)
+    assert "« cerf-volant »" in rouge
+    assert "« - »" not in rouge
+
+
+@pytest.mark.needs_model
+def test_genre_du_prenom_par_l_accord():
+    story = annotate_story("Jade et Chloé sont sœurs.", InMemoryProvider(), known_characters=["Jade", "Chloé"])
+    assert {c.id: c.gender for c in story.characters}["chloé"] == "Fem"

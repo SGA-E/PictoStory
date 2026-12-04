@@ -199,6 +199,7 @@ def find_characters(
     )
     recurring = {lemma for lemma, n in subject_nouns.items() if n >= min_subject_count}
 
+    gender_from_noun: set[str] = set()
     for tok in doc:
         if tok.pos_ != "NOUN" or tok.i in token_to_char:
             continue
@@ -215,9 +216,29 @@ def find_characters(
         # « les jeunes renards » (pluriel) ne désigne pas Ruset le renard (singulier).
         if char.number and _morph(tok, "Number") and char.number != _morph(tok, "Number"):
             continue
-        char.gender = char.gender or _morph(tok, "Gender")
+        # Le genre d'un nom commun (« le dragon ») est plus sûr que celui que spaCy
+        # devine pour un prénom (« Flamme », lu comme féminin).
+        if cid not in gender_from_noun and _morph(tok, "Gender"):
+            char.gender = _morph(tok, "Gender")
+            gender_from_noun.add(cid)
         char.number = char.number or _morph(tok, "Number")
         token_to_char[tok.i] = cid
+
+    # « Jade et Chloé sont sœurs », « Chloé est contente » : l'accord de l'attribut
+    # dit le genre bien mieux que spaCy, qui devine le genre d'un prénom.
+    for i, cid in token_to_char.items():
+        if cid in gender_from_noun:
+            continue
+        tok = doc[i]
+        subject = tok.head if tok.dep_ == "conj" and tok.head.dep_.startswith("nsubj") else tok
+        if not subject.dep_.startswith("nsubj"):
+            continue
+        predicate = subject.head
+        if predicate.pos_ in {"ADJ", "NOUN"} and any(c.dep_ == "cop" for c in predicate.children):
+            gender = _morph(predicate, "Gender")
+            if gender:
+                characters[cid].gender = gender
+                gender_from_noun.add(cid)
 
     return list(characters.values()), token_to_char
 
@@ -260,7 +281,10 @@ def doc_slice(tok, width: int):
 
 def resolve_pronouns(doc: Doc, characters: list[Character], token_to_char: dict[int, str]) -> dict[int, str]:
     """Relie chaque pronom de 3e personne au dernier personnage cité de même genre et nombre."""
+    from .ontology import characters_categories, possible, requirement
+
     by_id = {c.id: c for c in characters}
+    kinds = characters_categories(doc, characters, token_to_char)
     resolved = dict(token_to_char)
     recent: list[str] = []  # personnages, du plus récent au plus ancien
 
@@ -284,7 +308,11 @@ def resolve_pronouns(doc: Doc, characters: list[Character], token_to_char: dict[
             return same_number and same_gender
 
         subject = clause_subject(tok, resolved)
-        target = next((cid for cid in recent if compatible(cid) and cid != subject), None)
+        required = requirement(tok)  # « Il est tout neuf » : pas un personnage
+        target = next(
+            (cid for cid in recent if compatible(cid) and cid != subject and possible(kinds[cid], required)),
+            None,
+        )
         if target:
             resolved[tok.i] = target
     return resolved

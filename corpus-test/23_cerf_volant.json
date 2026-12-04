@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Mila",
+    "grand-père"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il est rouge",
+      "mot": "Il",
+      "attendu": "cerf-volant"
+    },
+    {
+      "phrase": "Mila le lance",
+      "mot": "le",
+      "attendu": "cerf-volant"
+    },
+    {
+      "phrase": "Il vole",
+      "mot": "Il",
+      "attendu": "cerf-volant"
+    }
+  ]
+}

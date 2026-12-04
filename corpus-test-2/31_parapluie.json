@@ -1,0 +1,32 @@
+{
+  "personnages": [
+    "Léna"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il est tout neuf",
+      "mot": "Il",
+      "attendu": "parapluie"
+    },
+    {
+      "phrase": "Léna l'ouvre",
+      "mot": "l'",
+      "attendu": "parapluie"
+    },
+    {
+      "phrase": "et elle marche",
+      "mot": "elle",
+      "attendu": "léna"
+    },
+    {
+      "phrase": "elle le range",
+      "mot": "elle",
+      "attendu": "léna"
+    },
+    {
+      "phrase": "elle le range",
+      "mot": "le",
+      "attendu": "parapluie"
+    }
+  ]
+}

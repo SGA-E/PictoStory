@@ -1,0 +1,32 @@
+{
+  "personnages": [
+    "hérisson"
+  ],
+  "reprises": [
+    {
+      "phrase": "Un hérisson la voit",
+      "mot": "la",
+      "attendu": "pomme"
+    },
+    {
+      "phrase": "Il s'approche",
+      "mot": "Il",
+      "attendu": "hérisson"
+    },
+    {
+      "phrase": "il la renifle",
+      "mot": "la",
+      "attendu": "pomme"
+    },
+    {
+      "phrase": "Elle sent bon",
+      "mot": "Elle",
+      "attendu": "pomme"
+    },
+    {
+      "phrase": "l'emporte",
+      "mot": "l'",
+      "attendu": "pomme"
+    }
+  ]
+}

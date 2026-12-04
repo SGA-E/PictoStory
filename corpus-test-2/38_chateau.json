@@ -1,0 +1,27 @@
+{
+  "personnages": [
+    "Adèle"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il est très haut",
+      "mot": "Il",
+      "attendu": "château"
+    },
+    {
+      "phrase": "Elle le détruit",
+      "mot": "Elle",
+      "attendu": "vague"
+    },
+    {
+      "phrase": "Elle le détruit",
+      "mot": "le",
+      "attendu": "château"
+    },
+    {
+      "phrase": "elle en construit",
+      "mot": "elle",
+      "attendu": "adèle"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Clara",
+    "Malo"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle la lance",
+      "mot": "Elle",
+      "attendu": "clara"
+    },
+    {
+      "phrase": "Elle la lance",
+      "mot": "la",
+      "attendu": "boule"
+    },
+    {
+      "phrase": "Il rit",
+      "mot": "Il",
+      "attendu": "malo"
+    },
+    {
+      "phrase": "il court",
+      "mot": "il",
+      "attendu": "malo"
+    }
+  ]
+}

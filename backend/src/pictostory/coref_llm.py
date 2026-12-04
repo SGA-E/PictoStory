@@ -22,12 +22,15 @@ import httpx
 from spacy.tokens import Doc
 
 from .models import Character
+from .ontology import characters_categories, noun_categories, possible, requirement
 from .nlp import FIRST_PERSON_PRONOUNS, clause_subject, THIRD_PERSON_PRONOUNS, _is_impersonal, _morph, dialogue_tokens
 
 log = logging.getLogger(__name__)
 
 DEFAULT_OLLAMA_MODEL = "qwen2.5:7b"
-CONTEXT_SENTENCES = 2  # phrases précédentes montrées au LLM
+CONTEXT_SENTENCES = 2  # phrases précédentes montrées au LLM, au minimum
+NOUN_WINDOW = 4  # phrases précédentes où l'on cherche des noms (« Sacha pose un bateau… » quatre phrases avant « le perdre »)
+SUBJECT_CLITICS = {"je", "j'", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles", "se", "s'"}
 
 SYSTEM_PROMPT = (
     "Tu aides un enfant à comprendre une histoire. On te montre un extrait où un mot "
@@ -119,6 +122,7 @@ class Option:
     label: str
     character_id: str | None = None
     referent: str | None = None  # lemme d'un nom qui n'est pas un personnage
+    sentence: int | None = None  # phrase où le nom apparaît (pour montrer assez de contexte)
 
 
 GENERIC = Option(label="personne ou rien en particulier (sens général)")
@@ -144,9 +148,13 @@ def build_options(
     options: list[Option] = []
 
     subject = clause_subject(pronoun, references or token_to_char)
+    required = requirement(pronoun)  # l'ontologie retire les choix impossibles
+    kinds = characters_categories(doc, characters, token_to_char) if required else {}
     for cid in seen:
         if cid == subject:
             continue  # « Sami l'aide » : « l' » ne peut pas être Sami
+        if required and not possible(kinds.get(cid), required):
+            continue  # « Il est tout neuf » : pas Tom
         c = by_id[cid]
         if first_person or (
             (gender is None or c.gender is None or c.gender == gender)
@@ -157,23 +165,48 @@ def build_options(
     if not first_person:
         sents = list(doc.sents)
         idx = next(i for i, s in enumerate(sents) if s.start <= pronoun.i < s.end)
-        window_start = sents[max(0, idx - CONTEXT_SENTENCES)].start
         lemmas = set()
-        for tok in doc[window_start : pronoun.i]:
-            if tok.pos_ == "NOUN" and tok.i not in token_to_char and _compatible(tok, gender, number):
-                lemma = tok.lemma_.lower()
-                if lemma not in lemmas:
-                    lemmas.add(lemma)
-                    options.append(Option(label=f"« {tok.text} »", referent=lemma))
+        for n in range(max(0, idx - NOUN_WINDOW), idx + 1):
+            for text, lemma, tok in _nouns(doc[sents[n].start : min(sents[n].end, pronoun.i)], token_to_char):
+                if lemma in lemmas or not _compatible(tok, gender, number):
+                    continue
+                if not possible(noun_categories(tok, lemma), required):
+                    continue  # « il fond » : pas le soleil
+                lemmas.add(lemma)
+                options.append(Option(label=f"« {text} »", referent=lemma, sentence=n))
 
     options.append(GENERIC)
     return options
 
 
+def _nouns(span, token_to_char):
+    """Noms d'un passage, avec les noms composés recollés (« cerf-volant »).
+
+    Ignore les verbes que spaCy prend pour des noms juste après un pronom sujet
+    (« Il miaule », « Il s'approche ») et les signes de ponctuation.
+    """
+    doc = span.doc
+    skip: set[int] = set()
+    for tok in span:
+        if tok.i in skip or tok.pos_ != "NOUN" or tok.i in token_to_char or not tok.text[:1].isalpha():
+            continue
+        prev = doc[tok.i - 1] if tok.i > 0 else None
+        has_det = any(c.dep_ in {"det", "nummod"} for c in tok.children)
+        if prev is not None and prev.lower_ in SUBJECT_CLITICS and not has_det:
+            continue
+        text, lemma = tok.text, tok.lemma_.lower()
+        if tok.i + 2 < len(doc) and doc[tok.i + 1].text == "-" and doc[tok.i + 2].text[:1].isalpha():
+            text = f"{tok.text}-{doc[tok.i + 2].text}"
+            lemma = text.lower()
+            skip.add(tok.i + 2)
+        yield text, lemma, tok
+
+
 def build_prompt(doc: Doc, pronoun, options: list[Option]) -> str:
     sents = list(doc.sents)
     idx = next(i for i, s in enumerate(sents) if s.start <= pronoun.i < s.end)
-    start = sents[max(0, idx - CONTEXT_SENTENCES)].start
+    first = min([idx - CONTEXT_SENTENCES] + [o.sentence for o in options if o.sentence is not None])
+    start = sents[max(0, first)].start
     end = sents[idx].end
     words = []
     for tok in doc[start:end]:
@@ -221,8 +254,10 @@ def refine_with_llm(
         options = build_options(doc, tok, characters, seen, token_to_char, references)
         if len(options) <= 2 and tok.i in references:
             continue  # un seul référent possible : les règles suffisent
-
-        choice = llm.choose(build_prompt(doc, tok, options), len(options))
+        if len(options) == 2 and requirement(tok) is not None:
+            choice = 1  # l'ontologie n'a laissé qu'un choix : pas besoin du LLM
+        else:
+            choice = llm.choose(build_prompt(doc, tok, options), len(options))
         if choice is None:
             continue
         picked = options[choice - 1]

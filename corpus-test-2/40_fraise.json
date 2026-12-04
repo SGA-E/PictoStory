@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Jeanne",
+    "Mamie"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle est rouge",
+      "mot": "Elle",
+      "attendu": "fraise"
+    },
+    {
+      "phrase": "Jeanne la goûte",
+      "mot": "la",
+      "attendu": "fraise"
+    },
+    {
+      "phrase": "et elle lui donne",
+      "mot": "elle",
+      "attendu": "mamie"
+    },
+    {
+      "phrase": "elle lui donne",
+      "mot": "lui",
+      "attendu": "jeanne"
+    }
+  ]
+}

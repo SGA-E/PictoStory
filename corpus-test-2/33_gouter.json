@@ -1,0 +1,24 @@
+{
+  "personnages": [
+    "Inaya",
+    "Tim",
+    "Maman"
+  ],
+  "reprises": [
+    {
+      "phrase": "Tim la mange",
+      "mot": "la",
+      "attendu": "crêpe"
+    },
+    {
+      "phrase": "Inaya la plie",
+      "mot": "la",
+      "attendu": "crêpe"
+    },
+    {
+      "phrase": "Elle est encore chaude",
+      "mot": "Elle",
+      "attendu": "crêpe"
+    }
+  ]
+}
