@@ -1,0 +1,33 @@
+{
+  "personnages": [
+    "Mia",
+    "Flash: poisson"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle le met",
+      "mot": "Elle",
+      "attendu": "mia"
+    },
+    {
+      "phrase": "Elle le met",
+      "mot": "le",
+      "attendu": "flash"
+    },
+    {
+      "phrase": "Il nage",
+      "mot": "Il",
+      "attendu": "flash"
+    },
+    {
+      "phrase": "Mia lui donne",
+      "mot": "lui",
+      "attendu": "flash"
+    },
+    {
+      "phrase": "Elle l'aime",
+      "mot": "l'",
+      "attendu": "flash"
+    }
+  ]
+}

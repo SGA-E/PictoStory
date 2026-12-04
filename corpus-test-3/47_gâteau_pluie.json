@@ -1,0 +1,18 @@
+{
+  "personnages": [
+    "Oscar",
+    "maman"
+  ],
+  "reprises": [
+    {
+      "phrase": "Maman les coupe",
+      "mot": "les",
+      "attendu": "pomme"
+    },
+    {
+      "phrase": "Il sent très bon",
+      "mot": "Il",
+      "attendu": "gâteau"
+    }
+  ]
+}

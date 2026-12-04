@@ -1,0 +1,33 @@
+{
+  "personnages": [
+    "Capucine",
+    "poussin"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il piaille",
+      "mot": "Il",
+      "attendu": "poussin"
+    },
+    {
+      "phrase": "Capucine le prend",
+      "mot": "le",
+      "attendu": "poussin"
+    },
+    {
+      "phrase": "Il est doux",
+      "mot": "Il",
+      "attendu": "poussin"
+    },
+    {
+      "phrase": "Elle le ramène",
+      "mot": "Elle",
+      "attendu": "capucine"
+    },
+    {
+      "phrase": "Elle le ramène",
+      "mot": "le",
+      "attendu": "poussin"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "personnages": [
+    "Lucie"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle lui met",
+      "mot": "Elle",
+      "attendu": "lucie"
+    },
+    {
+      "phrase": "Elle lui met",
+      "mot": "lui",
+      "attendu": "bonhomme"
+    },
+    {
+      "phrase": "Lucie le regarde",
+      "mot": "le",
+      "attendu": "bonhomme"
+    }
+  ]
+}

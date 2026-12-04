@@ -1,0 +1,22 @@
+{
+  "personnages": [
+    "Iris"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle brille",
+      "mot": "Elle",
+      "attendu": "lune"
+    },
+    {
+      "phrase": "Iris la dessine",
+      "mot": "la",
+      "attendu": "lune"
+    },
+    {
+      "phrase": "Puis elle va",
+      "mot": "elle",
+      "attendu": "iris"
+    }
+  ]
+}

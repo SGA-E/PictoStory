@@ -29,12 +29,13 @@ def tokens(story, text):
     return [t for s in story.sentences for t in s.tokens if t.text == text]
 
 
-TEXT = "Blanquette mange. Et quelle herbe ! Elle est savoureuse."
+# « verte » n'a pas de contrainte dans l'ontologie : le LLM doit choisir.
+TEXT = "Blanquette mange. Et quelle herbe ! Elle est verte."
 
 
 @pytest.mark.needs_model
 def test_llm_relie_un_pronom_a_une_chose():
-    llm = FakeLLM({"[[Elle]] est savoureuse": "herbe"})
+    llm = FakeLLM({"[[Elle]] est verte": "herbe"})
     story = annotate_story(TEXT, InMemoryProvider(), known_characters=["Blanquette"], llm=llm)
     (elle,) = tokens(story, "Elle")
     assert elle.character_id is None

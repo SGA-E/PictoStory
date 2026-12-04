@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Gabin",
+    "Louna"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il en prend",
+      "mot": "Il",
+      "attendu": "gabin"
+    },
+    {
+      "phrase": "Il est au chocolat",
+      "mot": "Il",
+      "attendu": "biscuit"
+    },
+    {
+      "phrase": "Gabin le croque",
+      "mot": "le",
+      "attendu": "biscuit"
+    },
+    {
+      "phrase": "et elle demande",
+      "mot": "elle",
+      "attendu": "louna"
+    }
+  ]
+}

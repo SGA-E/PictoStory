@@ -91,7 +91,12 @@ def noun_categories(tok: Token, lemma: str | None = None) -> frozenset[str] | No
 
 
 def character_categories(character: Character, mentions: list[Token]) -> frozenset[str]:
-    """Un personnage est ce que disent ses noms communs (« le dragon », « le renard »), et une personne."""
+    """Un personnage est une personne, et un animal si l'un de ses noms le dit (« le renard »).
+
+    On ne garde pas les autres catégories de ses noms : WOLF range parfois « maman »
+    parmi les végétaux, ce qui laisserait croire qu'on peut la manger. Et un
+    personnage d'histoire peut parler et penser, même si c'est une théière.
+    """
     table = nouns()
     found: set[str] = set()
     for alias in character.aliases:
@@ -103,11 +108,9 @@ def character_categories(character: Character, mentions: list[Token]) -> frozens
     words = name.split()
     if words and words[0] in {"le", "la", "les", "l'"}:
         name = " ".join(words[1:])
-    if name in table and not any(w[:1].isupper() for w in character.name.split()):
-        found |= table[name]
-    # Un personnage d'histoire peut parler, penser, avoir peur, même si c'est une
-    # théière : il a toujours aussi la catégorie PERSONNE.
-    return frozenset(found | {"PERSONNE"})
+    if not any(w[:1].isupper() for w in character.name.split()):
+        found |= table.get(name, frozenset())
+    return frozenset({"PERSONNE"} | (found & {"ANIMAL"}))
 
 
 def characters_categories(doc, characters: list[Character], token_to_char: dict[int, str]) -> dict[str, frozenset[str]]:

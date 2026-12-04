@@ -1,0 +1,39 @@
+{
+  "personnages": [
+    "Victor",
+    "Mamie",
+    "facteur"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il la plie",
+      "mot": "Il",
+      "attendu": "victor"
+    },
+    {
+      "phrase": "Il la plie",
+      "mot": "la",
+      "attendu": "lettre"
+    },
+    {
+      "phrase": "il la met",
+      "mot": "la",
+      "attendu": "lettre"
+    },
+    {
+      "phrase": "Le facteur la prend",
+      "mot": "la",
+      "attendu": "lettre"
+    },
+    {
+      "phrase": "Mamie la lit",
+      "mot": "la",
+      "attendu": "lettre"
+    },
+    {
+      "phrase": "et elle sourit",
+      "mot": "elle",
+      "attendu": "mamie"
+    }
+  ]
+}

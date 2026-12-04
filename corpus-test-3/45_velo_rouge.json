@@ -1,0 +1,33 @@
+{
+  "personnages": [
+    "Samuel",
+    "Papa"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il le nettoie",
+      "mot": "Il",
+      "attendu": "samuel"
+    },
+    {
+      "phrase": "Il le nettoie",
+      "mot": "le",
+      "attendu": "vélo"
+    },
+    {
+      "phrase": "et il se casse",
+      "mot": "il",
+      "attendu": "vélo"
+    },
+    {
+      "phrase": "Papa le répare",
+      "mot": "le",
+      "attendu": "vélo"
+    },
+    {
+      "phrase": "Samuel le remercie",
+      "mot": "le",
+      "attendu": "papa"
+    }
+  ]
+}

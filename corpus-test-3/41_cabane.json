@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Raphaël",
+    "Max"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle est petite",
+      "mot": "Elle",
+      "attendu": "cabane"
+    },
+    {
+      "phrase": "Raphaël l'étend",
+      "mot": "l'",
+      "attendu": "couverture"
+    },
+    {
+      "phrase": "ils dorment",
+      "mot": "ils",
+      "attendu": "raphaël"
+    }
+  ]
+}

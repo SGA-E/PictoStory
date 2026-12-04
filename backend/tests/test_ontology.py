@@ -45,3 +45,26 @@ def test_un_seul_choix_possible_sans_llm():
     le = [t for s in story.sentences for t in s.tokens if t.text == "le"][-1]
     assert le.referent == "vélo"
     assert not any("[[le]] gonfle" in p for p in llm.prompts)
+
+
+@pytest.mark.needs_model
+def test_l_ontologie_suffit_quand_un_seul_choix_reste():
+    llm = First()
+    story = annotate_story(
+        "Blanquette mange. Et quelle herbe ! Elle est savoureuse.",
+        InMemoryProvider(),
+        known_characters=["Blanquette"],
+        llm=llm,
+    )
+    elle = [t for s in story.sentences for t in s.tokens if t.text == "Elle"][0]
+    assert elle.referent == "herbe"
+    assert llm.prompts == []
+
+
+@pytest.mark.needs_model
+def test_un_personnage_ne_se_mange_pas():
+    from pictostory.ontology import character_categories
+    from pictostory.models import Character
+
+    assert character_categories(Character(id="maman", name="Maman"), []) == {"PERSONNE"}
+    assert "ANIMAL" in character_categories(Character(id="ruset", name="Ruset", aliases=["renard"]), [])

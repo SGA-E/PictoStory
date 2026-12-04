@@ -1,0 +1,33 @@
+{
+  "personnages": [
+    "Jade",
+    "Pilou: chien"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle la cherche",
+      "mot": "Elle",
+      "attendu": "jade"
+    },
+    {
+      "phrase": "Elle la cherche",
+      "mot": "la",
+      "attendu": "chaussure"
+    },
+    {
+      "phrase": "Jade la récupère",
+      "mot": "la",
+      "attendu": "chaussure"
+    },
+    {
+      "phrase": "et elle gronde",
+      "mot": "elle",
+      "attendu": "jade"
+    },
+    {
+      "phrase": "Il baisse",
+      "mot": "Il",
+      "attendu": "pilou"
+    }
+  ]
+}
