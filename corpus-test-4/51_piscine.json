@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Ethan",
+    "père"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il porte",
+      "mot": "Il",
+      "attendu": "ethan"
+    },
+    {
+      "phrase": "Son père le regarde",
+      "mot": "le",
+      "attendu": "ethan"
+    },
+    {
+      "phrase": "et il l'applaudit",
+      "mot": "il",
+      "attendu": "père"
+    },
+    {
+      "phrase": "il l'applaudit",
+      "mot": "l'",
+      "attendu": "ethan"
+    }
+  ]
+}

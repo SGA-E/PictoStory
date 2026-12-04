@@ -1,0 +1,33 @@
+{
+  "personnages": [
+    "Louis",
+    "Sofia"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle dessine",
+      "mot": "Elle",
+      "attendu": "sofia"
+    },
+    {
+      "phrase": "puis elle le lui rend",
+      "mot": "le",
+      "attendu": "crayon"
+    },
+    {
+      "phrase": "le lui rend",
+      "mot": "lui",
+      "attendu": "louis"
+    },
+    {
+      "phrase": "Louis la remercie",
+      "mot": "la",
+      "attendu": "sofia"
+    },
+    {
+      "phrase": "et il range",
+      "mot": "il",
+      "attendu": "louis"
+    }
+  ]
+}

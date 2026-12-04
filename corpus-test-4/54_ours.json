@@ -1,0 +1,27 @@
+{
+  "personnages": [
+    "ours"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il a très faim",
+      "mot": "Il",
+      "attendu": "ours"
+    },
+    {
+      "phrase": "Il trouve",
+      "mot": "Il",
+      "attendu": "ours"
+    },
+    {
+      "phrase": "Il la secoue",
+      "mot": "la",
+      "attendu": "ruche"
+    },
+    {
+      "phrase": "l'ours le lèche",
+      "mot": "le",
+      "attendu": "miel"
+    }
+  ]
+}

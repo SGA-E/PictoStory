@@ -1,0 +1,33 @@
+{
+  "personnages": [
+    "Grand-mère",
+    "Malo"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle le verse",
+      "mot": "Elle",
+      "attendu": "grand-mère"
+    },
+    {
+      "phrase": "Elle le verse",
+      "mot": "le",
+      "attendu": "chocolat"
+    },
+    {
+      "phrase": "Malo la prend",
+      "mot": "la",
+      "attendu": "tasse"
+    },
+    {
+      "phrase": "Il souffle",
+      "mot": "Il",
+      "attendu": "malo"
+    },
+    {
+      "phrase": "il le boit",
+      "mot": "le",
+      "attendu": "chocolat"
+    }
+  ]
+}

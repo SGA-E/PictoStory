@@ -1,0 +1,27 @@
+{
+  "personnages": [
+    "Nora"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle l'attache",
+      "mot": "Elle",
+      "attendu": "nora"
+    },
+    {
+      "phrase": "Elle l'attache",
+      "mot": "l'",
+      "attendu": "ballon"
+    },
+    {
+      "phrase": "et il s'envole",
+      "mot": "il",
+      "attendu": "ballon"
+    },
+    {
+      "phrase": "Nora le regarde",
+      "mot": "le",
+      "attendu": "ballon"
+    }
+  ]
+}

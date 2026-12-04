@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Alice",
+    "Paul"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle vide",
+      "mot": "Elle",
+      "attendu": "alice"
+    },
+    {
+      "phrase": "Paul l'aide",
+      "mot": "l'",
+      "attendu": "alice"
+    },
+    {
+      "phrase": "Ils les trient",
+      "mot": "les",
+      "attendu": "pièce"
+    },
+    {
+      "phrase": "ils l'admirent",
+      "mot": "l'",
+      "attendu": "puzzle"
+    }
+  ]
+}

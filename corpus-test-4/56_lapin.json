@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Timéo",
+    "lapin"
+  ],
+  "reprises": [
+    {
+      "phrase": "il lui donne",
+      "mot": "il",
+      "attendu": "timéo"
+    },
+    {
+      "phrase": "il lui donne",
+      "mot": "lui",
+      "attendu": "lapin"
+    },
+    {
+      "phrase": "Le lapin la grignote",
+      "mot": "la",
+      "attendu": "carotte"
+    },
+    {
+      "phrase": "Timéo le caresse",
+      "mot": "le",
+      "attendu": "lapin"
+    }
+  ]
+}

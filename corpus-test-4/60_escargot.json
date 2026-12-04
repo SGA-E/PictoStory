@@ -1,0 +1,33 @@
+{
+  "personnages": [
+    "Céleste",
+    "escargot"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il avance",
+      "mot": "Il",
+      "attendu": "escargot"
+    },
+    {
+      "phrase": "Céleste le pose",
+      "mot": "le",
+      "attendu": "escargot"
+    },
+    {
+      "phrase": "Il sort",
+      "mot": "Il",
+      "attendu": "escargot"
+    },
+    {
+      "phrase": "Elle le remet",
+      "mot": "Elle",
+      "attendu": "céleste"
+    },
+    {
+      "phrase": "Elle le remet",
+      "mot": "le",
+      "attendu": "escargot"
+    }
+  ]
+}

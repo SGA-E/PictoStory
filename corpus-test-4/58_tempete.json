@@ -1,0 +1,27 @@
+{
+  "personnages": [
+    "Marius"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle arrache",
+      "mot": "Elle",
+      "attendu": "tempête"
+    },
+    {
+      "phrase": "Marius les ramasse",
+      "mot": "les",
+      "attendu": "feuille"
+    },
+    {
+      "phrase": "Il les met",
+      "mot": "Il",
+      "attendu": "marius"
+    },
+    {
+      "phrase": "Il les met",
+      "mot": "les",
+      "attendu": "feuille"
+    }
+  ]
+}

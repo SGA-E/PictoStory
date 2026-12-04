@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Anna",
+    "Léa"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle la trace",
+      "mot": "Elle",
+      "attendu": "anna"
+    },
+    {
+      "phrase": "Elle la trace",
+      "mot": "la",
+      "attendu": "marelle"
+    },
+    {
+      "phrase": "Il tombe",
+      "mot": "Il",
+      "attendu": "caillou"
+    }
+  ]
+}
