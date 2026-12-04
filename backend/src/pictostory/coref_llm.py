@@ -123,6 +123,7 @@ class Option:
     character_id: str | None = None
     referent: str | None = None  # lemme d'un nom qui n'est pas un personnage
     sentence: int | None = None  # phrase où le nom apparaît (pour montrer assez de contexte)
+    categories: frozenset[str] | None = None  # catégories de l'ontologie (None : inconnues)
 
 
 GENERIC = Option(label="personne ou rien en particulier (sens général)")
@@ -160,7 +161,7 @@ def build_options(
             (gender is None or c.gender is None or c.gender == gender)
             and (number is None or c.number is None or c.number == number)
         ):
-            options.append(Option(label=f"{c.name} (personnage)", character_id=cid))
+            options.append(Option(label=f"{c.name} (personnage)", character_id=cid, categories=frozenset({"PERSONNE"})))
 
     if not first_person:
         sents = list(doc.sents)
@@ -173,7 +174,9 @@ def build_options(
                 if not possible(noun_categories(tok, lemma), required):
                     continue  # « il fond » : pas le soleil
                 lemmas.add(lemma)
-                options.append(Option(label=f"« {text} »", referent=lemma, sentence=n))
+                options.append(
+                    Option(label=f"« {text} »", referent=lemma, sentence=n, categories=noun_categories(tok, lemma))
+                )
 
     options.append(GENERIC)
     return options
@@ -202,17 +205,49 @@ def _nouns(span, token_to_char):
         yield text, lemma, tok
 
 
-def build_prompt(doc: Doc, pronoun, options: list[Option]) -> str:
+ANIMATE = {"PERSONNE", "ANIMAL"}
+
+
+def kind_of(option: Option) -> set[str]:
+    """« vivant », « chose », ou les deux quand on ne sait pas (nom inconnu, ou à plusieurs sens)."""
+    if option.character_id:
+        return {"vivant"}
+    cats = option.categories
+    if not cats:
+        return {"vivant", "chose"}
+    # Un nom reste toujours une « chose » possible, sauf un nom de personne
+    # (« garçon ») : WOLF se trompe parfois (« cerf-volant » rangé parmi les animaux).
+    out = {"chose"} if cats - {"PERSONNE", "ABSTRAIT"} else set()
+    if cats & ANIMATE:
+        out.add("vivant")
+    return out or {"vivant", "chose"}
+
+
+def _extract(doc: Doc, pronoun, options: list[Option]) -> str:
     sents = list(doc.sents)
     idx = next(i for i, s in enumerate(sents) if s.start <= pronoun.i < s.end)
     first = min([idx - CONTEXT_SENTENCES] + [o.sentence for o in options if o.sentence is not None])
     start = sents[max(0, first)].start
-    end = sents[idx].end
     words = []
-    for tok in doc[start:end]:
+    for tok in doc[start : sents[idx].end]:
         text = f"[[{tok.text}]]" if tok.i == pronoun.i else tok.text
         words.append(text + tok.whitespace_)
-    extract = " ".join("".join(words).split())
+    return " ".join("".join(words).split())
+
+
+def build_kind_prompt(doc: Doc, pronoun, options: list[Option]) -> str:
+    """Première question, très simple : un être vivant ou une chose ?"""
+    return (
+        f"Extrait :\n{_extract(doc, pronoun, options)}\n\n"
+        f"Dans la dernière phrase, [[{pronoun.text}]] remplace :\n"
+        "1. une personne ou un animal\n"
+        "2. une chose (un objet, un aliment, une plante, un lieu…)\n\n"
+        'Réponds en JSON : {"choix": <numéro>}'
+    )
+
+
+def build_prompt(doc: Doc, pronoun, options: list[Option]) -> str:
+    extract = _extract(doc, pronoun, options)
     choices = "\n".join(f"{n}. {o.label}" for n, o in enumerate(options, start=1))
     return (
         f"Extrait :\n{extract}\n\n"
@@ -255,12 +290,11 @@ def refine_with_llm(
         if len(options) <= 2 and tok.i in references:
             continue  # un seul référent possible : les règles suffisent
         if len(options) == 2 and requirement(tok) is not None:
-            choice = 1  # l'ontologie n'a laissé qu'un choix : pas besoin du LLM
+            picked = options[0]  # l'ontologie n'a laissé qu'un choix : pas besoin du LLM
         else:
-            choice = llm.choose(build_prompt(doc, tok, options), len(options))
-        if choice is None:
+            picked = _ask_in_two_steps(doc, tok, options, llm)
+        if picked is None:
             continue
-        picked = options[choice - 1]
         if picked is GENERIC and tok.i in references:
             continue  # « sens général » ne remplace pas un personnage trouvé par les règles
         references.pop(tok.i, None)
@@ -270,3 +304,29 @@ def refine_with_llm(
             referents[tok.i] = picked.referent
 
     return references, referents
+
+
+def _ask_in_two_steps(doc: Doc, tok, options: list[Option], llm: ChoiceLLM) -> Option | None:
+    """Un petit modèle se trompe moins avec deux questions simples qu'avec une longue liste.
+
+    1. Le pronom remplace-t-il un être vivant ou une chose ? (seulement si les deux sont proposés)
+    2. Lequel, parmi ceux de ce genre ? (sans le choix « sens général »)
+    """
+    real = [o for o in options if o is not GENERIC]
+    if not real:
+        return None
+    if tok.text.lower() not in THIRD_PERSON_PRONOUNS:  # « je » d'un dialogue : une seule question
+        choice = llm.choose(build_prompt(doc, tok, options), len(options))
+        return options[choice - 1] if choice else None
+    kinds = [kind_of(o) for o in real]
+    if any("vivant" in k for k in kinds) and any("chose" in k for k in kinds):
+        answer = llm.choose(build_kind_prompt(doc, tok, real), 2)
+        if answer is None:
+            return None
+        wanted = "vivant" if answer == 1 else "chose"
+        kept = [o for o, k in zip(real, kinds) if wanted in k]
+        real = kept or real
+    if len(real) == 1:
+        return real[0]
+    choice = llm.choose(build_prompt(doc, tok, real), len(real))
+    return real[choice - 1] if choice else None

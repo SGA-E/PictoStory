@@ -16,6 +16,11 @@ class FakeLLM:
 
     def choose(self, prompt: str, n_choices: int) -> int | None:
         self.prompts.append(prompt)
+        if "remplace :" in prompt:  # 1re question : être vivant ou chose ?
+            wanted = next((w for c, w in self.answers.items() if c in prompt), None)
+            if wanted is None or wanted not in prompt.split("Dans la dernière")[0]:
+                return None  # pas d'avis
+            return 1 if wanted[:1].isupper() else 2
         for clue, wanted in self.answers.items():
             if clue in prompt:
                 for line in prompt.splitlines():
@@ -39,7 +44,7 @@ def test_llm_relie_un_pronom_a_une_chose():
     (elle,) = tokens(story, "Elle")
     assert elle.character_id is None
     assert elle.referent == "herbe"
-    assert "1. Blanquette (personnage)" in llm.prompts[0]
+    assert "1. personne ou un animal" in llm.prompts[0].replace("une personne", "personne")
 
 
 @pytest.mark.needs_model
@@ -108,7 +113,7 @@ def test_erreur_ollama_comptee_et_mode_processeur():
 
 @pytest.mark.needs_model
 def test_nom_compose_et_antecedent_lointain_proposes():
-    llm = FakeLLM({})
+    llm = FakeLLM({"[[le]] perdre": "bateau", "[[Il]] est rouge": "cerf-volant"})
     annotate_story(
         "Sacha pose un petit bateau sur l'eau. Il flotte bien. Le vent le pousse vers le milieu. "
         "Sacha a peur de le perdre. Mila fabrique un cerf-volant. Il est rouge.",
@@ -116,9 +121,9 @@ def test_nom_compose_et_antecedent_lointain_proposes():
         known_characters=["Sacha", "Mila"],
         llm=llm,
     )
-    perdre = next(p for p in llm.prompts if "[[le]] perdre" in p)
+    perdre = next(p for p in llm.prompts if "[[le]] perdre" in p and "« " in p)
     assert "« bateau »" in perdre
-    rouge = next(p for p in llm.prompts if "[[Il]] est rouge" in p)
+    rouge = next(p for p in llm.prompts if "[[Il]] est rouge" in p and "« " in p)
     assert "« cerf-volant »" in rouge
     assert "« - »" not in rouge
 
