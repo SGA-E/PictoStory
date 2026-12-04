@@ -138,3 +138,32 @@ def test_pronom_complement_ne_designe_pas_le_sujet():
     )
     (l_,) = tokens(story, "l'")
     assert l_.character_id == "hugo"
+
+
+@pytest.mark.needs_model
+def test_pronom_sur_ou_a_verifier():
+    from pictostory.annotate import annotate_story
+    from pictostory.pictograms import InMemoryProvider
+
+    story = annotate_story(
+        "Maël regarde les étoiles. Il les compte. Tom et Hugo jouent. Il rit.",
+        InMemoryProvider(),
+        known_characters=["Maël", "Tom", "Hugo"],
+    )
+    toks = [t for s in story.sentences for t in s.tokens]
+    les = next(t for t in toks if t.text == "les" and t.pos == "PRON")
+    assert les.reference_sure and les.referent == "étoile"
+    il = [t for t in toks if t.text == "Il"][-1]
+    assert il.reference_sure is False  # Tom ou Hugo : l'enseignant vérifie
+    assert set(il.reference_options) >= {"tom", "hugo"}
+
+
+@pytest.mark.needs_model
+def test_l_enseignant_corrige_un_pronom():
+    from pictostory.annotate import annotate_story
+    from pictostory.pictograms import InMemoryProvider
+
+    story = annotate_story("Tom et Hugo jouent. Il rit.", InMemoryProvider(), known_characters=["Tom", "Hugo"])
+    s, t = next((i, j) for i, s in enumerate(story.sentences) for j, t in enumerate(s.tokens) if t.text == "Il")
+    tok = story.validate_reference(s, t, "hugo")
+    assert tok.character_id == "hugo" and tok.reference_sure
