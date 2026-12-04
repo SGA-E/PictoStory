@@ -1,0 +1,28 @@
+{
+  "personnages": [
+    "Lou",
+    "Caillou: tortue"
+  ],
+  "reprises": [
+    {
+      "phrase": "elle lui donne",
+      "mot": "elle",
+      "attendu": "lou"
+    },
+    {
+      "phrase": "elle lui donne",
+      "mot": "lui",
+      "attendu": "caillou"
+    },
+    {
+      "phrase": "Caillou la mange",
+      "mot": "la",
+      "attendu": "feuille"
+    },
+    {
+      "phrase": "il se cache",
+      "mot": "il",
+      "attendu": "caillou"
+    }
+  ]
+}

@@ -224,6 +224,22 @@ def find_characters(
         char.number = char.number or _morph(tok, "Number")
         token_to_char[tok.i] = cid
 
+    # « Jade et Chloé sont sœurs », « Chloé est contente » : l'accord de l'attribut
+    # dit le genre bien mieux que spaCy, qui devine le genre d'un prénom.
+    for i, cid in token_to_char.items():
+        if cid in gender_from_noun:
+            continue
+        tok = doc[i]
+        subject = tok.head if tok.dep_ == "conj" and tok.head.dep_.startswith("nsubj") else tok
+        if not subject.dep_.startswith("nsubj"):
+            continue
+        predicate = subject.head
+        if predicate.pos_ in {"ADJ", "NOUN"} and any(c.dep_ == "cop" for c in predicate.children):
+            gender = _morph(predicate, "Gender")
+            if gender:
+                characters[cid].gender = gender
+                gender_from_noun.add(cid)
+
     return list(characters.values()), token_to_char
 
 

@@ -1,0 +1,32 @@
+{
+  "personnages": [
+    "écureuil"
+  ],
+  "reprises": [
+    {
+      "phrase": "Il la prend",
+      "mot": "Il",
+      "attendu": "écureuil"
+    },
+    {
+      "phrase": "Il la prend",
+      "mot": "la",
+      "attendu": "noisette"
+    },
+    {
+      "phrase": "Elle est dure",
+      "mot": "Elle",
+      "attendu": "noisette"
+    },
+    {
+      "phrase": "L'écureuil la cache",
+      "mot": "la",
+      "attendu": "noisette"
+    },
+    {
+      "phrase": "Puis il grimpe",
+      "mot": "il",
+      "attendu": "écureuil"
+    }
+  ]
+}

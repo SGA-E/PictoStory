@@ -1,0 +1,23 @@
+{
+  "personnages": [
+    "Ambre",
+    "chat"
+  ],
+  "reprises": [
+    {
+      "phrase": "Elle est ronde",
+      "mot": "Elle",
+      "attendu": "bulle"
+    },
+    {
+      "phrase": "Le chat la voit",
+      "mot": "la",
+      "attendu": "bulle"
+    },
+    {
+      "phrase": "et il saute",
+      "mot": "il",
+      "attendu": "chat"
+    }
+  ]
+}

@@ -74,12 +74,14 @@ def constraints() -> dict[tuple[str, str], frozenset[str]]:
     return table
 
 
-def noun_categories(tok: Token) -> frozenset[str] | None:
+def noun_categories(tok: Token, lemma: str | None = None) -> frozenset[str] | None:
     """Catégories d'un nom du texte, ou None s'il est inconnu.
 
     Essaie d'abord le nom composé (« bonhomme de neige »), puis le lemme.
     """
     table = nouns()
+    if lemma and lemma in table:
+        return table[lemma]  # nom composé recollé : « cerf-volant »
     doc = tok.doc
     if tok.i + 2 < len(doc) and doc[tok.i + 1].lower_ in {"de", "d'"}:
         compound = f"{tok.lemma_.lower()} {doc[tok.i + 1].lower_} {doc[tok.i + 2].lemma_.lower()}".replace("d' ", "d'")

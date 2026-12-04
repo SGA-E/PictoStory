@@ -1,0 +1,33 @@
+{
+  "personnages": [
+    "Yanis",
+    "Papa"
+  ],
+  "reprises": [
+    {
+      "phrase": "Papa l'installe",
+      "mot": "l'",
+      "attendu": "train"
+    },
+    {
+      "phrase": "Il siffle",
+      "mot": "Il",
+      "attendu": "train"
+    },
+    {
+      "phrase": "Yanis l'arrête",
+      "mot": "l'",
+      "attendu": "train"
+    },
+    {
+      "phrase": "et il le remet",
+      "mot": "il",
+      "attendu": "yanis"
+    },
+    {
+      "phrase": "et il le remet",
+      "mot": "le",
+      "attendu": "train"
+    }
+  ]
+}
