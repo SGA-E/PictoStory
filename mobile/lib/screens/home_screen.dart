@@ -1,0 +1,96 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models.dart';
+import '../story_repository.dart';
+import '../theme.dart';
+import 'read_screen.dart';
+import 'verify_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key, required this.repository});
+  final StoryRepository repository;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Future<List<(StoryEntry, Story)>> _stories = _load();
+
+  Future<List<(StoryEntry, Story)>> _load() async {
+    final entries = await widget.repository.list();
+    return [for (final e in entries) (e, await widget.repository.load(e))];
+  }
+
+  void _refresh() => setState(() => _stories = _load());
+
+  Future<void> _openRead(Story story) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => ReadScreen(story: story)));
+  }
+
+  Future<void> _openVerify(StoryEntry entry, Story story) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (ctx) => VerifyScreen(
+          story: story,
+          onChanged: () => widget.repository.save(entry, story),
+          onRead: () => Navigator.pushReplacement(
+            ctx,
+            MaterialPageRoute(builder: (_) => ReadScreen(story: story)),
+          ),
+        ),
+      ),
+    );
+    _refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('PictoStory')),
+      body: FutureBuilder(
+        future: _stories,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) return Center(child: Text('Erreur : ${snapshot.error}'));
+          final stories = snapshot.data;
+          if (stories == null) return const Center(child: CircularProgressIndicator());
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: stories.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            itemBuilder: (context, i) {
+              final (entry, story) = stories[i];
+              final remaining = story.toCheck.length;
+              return Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  title: Text(entry.title, style: const TextStyle(fontSize: 20)),
+                  subtitle: Text(
+                    remaining == 0 ? 'Prête à lire' : '$remaining pronom${remaining > 1 ? 's' : ''} à vérifier',
+                    style: TextStyle(color: remaining == 0 ? Colors.green[700] : checkColor, fontSize: 16),
+                  ),
+                  trailing: Wrap(
+                    spacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () => _openVerify(entry, story),
+                        icon: const Icon(Icons.fact_check),
+                        label: const Text('Vérifier'),
+                      ),
+                      FilledButton.icon(
+                        onPressed: () => _openRead(story),
+                        icon: const Icon(Icons.menu_book),
+                        label: const Text('Lire'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
