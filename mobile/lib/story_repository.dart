@@ -8,17 +8,20 @@ import 'package:path_provider/path_provider.dart';
 import 'models.dart';
 
 class StoryEntry {
-  const StoryEntry(this.id, this.title, {this.text});
+  StoryEntry(this.id, this.title, {this.text, this.analysed = false});
   final String id;
   final String title;
 
-  /// Texte d'une histoire ajoutée par photo, relu par l'enseignant mais pas
-  /// encore analysé (pronoms, pictogrammes). null pour une histoire analysée.
+  /// Texte d'une histoire ajoutée par photo, relu par l'enseignant.
+  /// null pour une histoire fournie avec l'appli.
   final String? text;
 
-  bool get pending => text != null;
+  /// L'histoire ajoutée a été analysée (pronoms, pictogrammes).
+  bool analysed;
 
-  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'text': text};
+  bool get pending => text != null && !analysed;
+
+  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'text': text, 'analysed': analysed};
 }
 
 /// Charge les histoires fournies avec l'application, et garde sur la tablette
@@ -41,7 +44,9 @@ class StoryRepository {
     if (file == null || !await file.exists()) return _added = [];
     final raw = jsonDecode(await file.readAsString()) as List;
     return _added = [
-      for (final e in raw) StoryEntry(e['id'] as String, e['title'] as String, text: e['text'] as String?),
+      for (final e in raw)
+        StoryEntry(e['id'] as String, e['title'] as String,
+            text: e['text'] as String?, analysed: e['analysed'] as bool? ?? false),
     ];
   }
 
@@ -50,11 +55,14 @@ class StoryRepository {
     final added = await _addedEntries();
     final entry = StoryEntry('ajout_${DateTime.now().millisecondsSinceEpoch}', title, text: text);
     added.add(entry);
-    final dir = await _saveDir();
-    if (dir != null) {
-      await File('${dir.path}/ajoutees.json').writeAsString(jsonEncode([for (final e in added) e.toJson()]));
-    }
+    await _writeAdded();
     return entry;
+  }
+
+  Future<void> _writeAdded() async {
+    final dir = await _saveDir();
+    if (dir == null || _added == null) return;
+    await File('${dir.path}/ajoutees.json').writeAsString(jsonEncode([for (final e in _added!) e.toJson()]));
   }
 
   static Future<Directory?> _defaultSaveDir() async {
@@ -91,6 +99,10 @@ class StoryRepository {
 
   Future<void> save(StoryEntry entry, Story story) async {
     _memory[entry.id] = story;
+    if (entry.text != null && !entry.analysed) {
+      entry.analysed = true;
+      await _writeAdded();
+    }
     final dir = await _saveDir();
     if (dir == null) return;
     await File('${dir.path}/${entry.id}.json').writeAsString(jsonEncode(story.toJson()));

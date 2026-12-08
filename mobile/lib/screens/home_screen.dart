@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../engine.dart';
 import '../models.dart';
 import '../ocr.dart';
 import '../picto_image.dart';
@@ -11,8 +12,11 @@ import 'read_screen.dart';
 import 'verify_screen.dart' show VerifyScreen, remainingLabel;
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.repository, this.reader, this.photos});
+  const HomeScreen({super.key, required this.repository, this.reader, this.photos, this.engine});
   final StoryRepository repository;
+
+  /// Moteur d'analyse ; par défaut celui de l'appli Android, absent ailleurs.
+  final StoryEngine? engine;
 
   /// Lecture des photos et appareil photo, remplaçables dans les tests.
   final TextReader? reader;
@@ -53,21 +57,78 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
 
-  Widget _pendingCard(StoryEntry entry) => Card(
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          title: Text(entry.title, style: const TextStyle(fontSize: 20)),
-          subtitle: const Text(
-            'Texte relu. L’analyse (pronoms, pictogrammes) arrive dans une prochaine version.',
-            style: TextStyle(fontSize: 16),
+  StoryEngine? get _engine => widget.engine ?? (TabletEngine.isSupported ? TabletEngine() : null);
+
+  /// Analyse un texte en montrant une attente ; null si l'analyse a échoué.
+  Future<Story?> _analyse(String text, List<String> characters, String title) async {
+    final engine = _engine;
+    if (engine == null) return null;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AlertDialog(
+        content: Row(children: [
+          CircularProgressIndicator(),
+          SizedBox(width: 20),
+          Expanded(
+            child: Text('Analyse du texte… La première fois, cela peut prendre une minute.',
+                style: TextStyle(fontSize: 18)),
           ),
-          trailing: OutlinedButton.icon(
-            onPressed: () => _showText(entry),
-            icon: const Icon(Icons.article),
-            label: const Text('Texte'),
-          ),
+        ]),
+      ),
+    );
+    try {
+      return await engine.analyse(text, characters, title: title);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('L’analyse a échoué : $e')));
+      }
+      return null;
+    } finally {
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+    }
+  }
+
+  /// Première analyse d'une histoire ajoutée par photo, puis la vérification
+  /// (qui commence par la liste des personnages).
+  Future<void> _analyseNew(StoryEntry entry) async {
+    final story = await _analyse(entry.text!, const [], entry.title);
+    if (story == null || !mounted) return;
+    await widget.repository.save(entry, story);
+    await _openVerify(entry, story);
+  }
+
+  Widget _pendingCard(StoryEntry entry) {
+    final canAnalyse = _engine != null;
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        title: Text(entry.title, style: const TextStyle(fontSize: 20)),
+        subtitle: Text(
+          canAnalyse
+              ? 'Texte relu, à analyser (pronoms, pictogrammes).'
+              : 'Texte relu. L’analyse se fait dans l’appli Android.',
+          style: const TextStyle(fontSize: 16),
         ),
-      );
+        trailing: Wrap(
+          spacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => _showText(entry),
+              icon: const Icon(Icons.article),
+              label: const Text('Texte'),
+            ),
+            if (canAnalyse)
+              FilledButton.icon(
+                onPressed: () => _analyseNew(entry),
+                icon: const Icon(Icons.auto_fix_high),
+                label: const Text('Analyser'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   void _refresh() => setState(() => _stories = _load());
 
@@ -85,6 +146,16 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
       if (done != true || !mounted) return _refresh();
+      // Avec la liste de l'enseignant (« Flamme (il): dragon »), le moteur
+      // relie mieux les pronoms : on refait l'analyse.
+      final again = await _analyse(story.sourceText, [for (final c in story.characters) c.spec], story.title);
+      if (!mounted) return;
+      if (again != null) {
+        again.charactersConfirmed = true;
+        await widget.repository.save(entry, again);
+        story = again;
+      }
+      if (!mounted) return;
     }
     await Navigator.push(
       context,
