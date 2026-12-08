@@ -43,7 +43,7 @@ def search_phrase(provider: PictogramProvider, phrase: str) -> list[Pictogram]:
 
 
 def _same_text(a: str, b: str) -> bool:
-    return " ".join(a.lower().replace("’", "'").split()) == " ".join(b.lower().replace("’", "'").split())
+    return _normalize(a) == _normalize(b)
 
 
 def _keyword_rank(picto: Pictogram, word: str) -> int:
@@ -171,6 +171,38 @@ class ArasaacProvider:
             if found:
                 return found
         return []
+
+
+class OfflineArasaacProvider(ArasaacProvider):
+    """ARASAAC sans connexion : cherche dans l'index fourni avec l'appli.
+
+    L'index (data/arasaac_fr.json.gz, fait par tools/construire_index_arasaac.py)
+    contient les mots-clés de tous les pictogrammes. On garde ceux dont un
+    mot-clé est exactement le mot cherché : c'est presque toujours ce que
+    renvoie la recherche du site d'ARASAAC.
+    """
+
+    def __init__(self, index_path: Path | None = None):
+        import gzip
+        from importlib import resources
+
+        path = index_path or resources.files("pictostory") / "data" / "arasaac_fr.json.gz"
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            items = json.load(f)
+        self._index: dict[str, list[dict]] = {}
+        for item in items:
+            for k in item.get("keywords", []):
+                key = _normalize(k.get("keyword", ""))
+                bucket = self._index.setdefault(key, [])
+                if not bucket or bucket[-1] is not item:
+                    bucket.append(item)
+
+    def _fetch(self, lemma: str) -> list[dict]:
+        return list(self._index.get(_normalize(lemma), []))
+
+
+def _normalize(text: str) -> str:
+    return " ".join(text.lower().replace("’", "'").split())
 
 
 # Banques de Global Symbols retenues en secours, de la plus proche du style

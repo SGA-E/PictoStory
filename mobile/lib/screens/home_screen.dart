@@ -78,7 +78,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
     try {
-      return await engine.analyse(text, characters, title: title);
+      final story = await engine.analyse(text, characters, title: title);
+      // Les images se téléchargent pendant que l'enseignant vérifie.
+      PictoCache.instance.prefetch(story).ignore();
+      return story;
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('L’analyse a échoué : $e')));

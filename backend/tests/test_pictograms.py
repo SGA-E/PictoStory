@@ -98,3 +98,29 @@ def test_le_sens_principal_passe_devant(tmp_path):
     data = [item(38258, ("peur de la guerre", 2), ("avoir peur", 3)), item(39668, ("avoir peur", 3))]
     (tmp_path / "fr_avoir_peur.json").write_text(json.dumps(data), encoding="utf-8")
     assert [p.id for p in provider.search_phrase("avoir peur")] == [39668, 38258]
+
+
+def test_index_hors_connexion(tmp_path):
+    import gzip
+    import json
+
+    from pictostory.pictograms import OfflineArasaacProvider
+
+    index = [
+        {"_id": 1, "keywords": [{"keyword": "Lire", "type": 3}], "categories": []},
+        {"_id": 2, "keywords": [{"keyword": "raconter", "type": 3}, {"keyword": "lire", "type": 3}], "categories": []},
+        {"_id": 3, "keywords": [{"keyword": "avoir peur", "type": 3}], "categories": []},
+    ]
+    path = tmp_path / "index.json.gz"
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        json.dump(index, f)
+    provider = OfflineArasaacProvider(path)
+    assert [p.id for p in provider.search("lire", "VERB")] == [1, 2]
+    assert [p.id for p in provider.search_phrase("avoir  peur")] == [3]
+    assert provider.search("dragon", "NOUN") == []
+
+
+def test_index_fourni_avec_l_appli():
+    from pictostory.pictograms import OfflineArasaacProvider
+
+    assert OfflineArasaacProvider().search("chat", "NOUN")
