@@ -16,7 +16,7 @@ from .nlp import (
 )
 from .coref_llm import ChoiceLLM, refine_with_llm
 from .pictograms import PictogramProvider
-from .wsd import CONFIDENCE_THRESHOLD, BaselineDisambiguator, Disambiguator
+from .wsd import CONFIDENCE_THRESHOLD, BaselineDisambiguator, Disambiguator, LLMDisambiguator
 
 
 def annotate_story(
@@ -30,7 +30,9 @@ def annotate_story(
     nlp = load_nlp(model) if model else load_nlp()
     known = [KnownCharacter.parse(k) for k in known_characters or []]
     add_known_characters(nlp, known)
-    disambiguator = disambiguator or BaselineDisambiguator()
+    if disambiguator is None:
+        # Avec un modèle local, il choisit aussi le sens des pictogrammes.
+        disambiguator = LLMDisambiguator(llm) if llm is not None else BaselineDisambiguator()
 
     doc = nlp(text)
     fix_object_pronouns(doc, nlp)
@@ -60,7 +62,7 @@ def annotate_story(
             if tok.pos_ in CONTENT_POS:
                 token.candidates = provider.search(tok.lemma_, tok.pos_)
                 token.pictogram, token.confidence = disambiguator.choose(
-                    tok.lemma_, sent.text, token.candidates
+                    tok.lemma_, sent.text, token.candidates, word=tok.text
                 )
                 # Un pictogramme douteux n'est pas affiché tant que l'enseignant ne l'a pas validé.
                 token.to_validate = bool(token.candidates) and token.confidence < CONFIDENCE_THRESHOLD

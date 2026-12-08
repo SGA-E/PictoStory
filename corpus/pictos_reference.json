@@ -1,0 +1,1622 @@
+{
+ "01_lila_chat": [
+  {
+   "phrase": 0,
+   "mot": 1,
+   "texte": "a",
+   "lemme": "avoir",
+   "bons": [
+    "arasaac:7271",
+    "arasaac:32761"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 3,
+   "texte": "petit",
+   "lemme": "petit",
+   "bons": [
+    "arasaac:4571",
+    "arasaac:4716",
+    "arasaac:25839"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 4,
+   "texte": "chat",
+   "lemme": "chat",
+   "bons": [
+    "arasaac:2406",
+    "arasaac:7114",
+    "arasaac:9881",
+    "arasaac:9879",
+    "arasaac:38968"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 7,
+   "texte": "appelle",
+   "lemme": "appeler",
+   "bons": []
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "soir",
+   "lemme": "soir",
+   "bons": [
+    "globalsymbols:80886",
+    "globalsymbols:27670"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 5,
+   "texte": "donne",
+   "lemme": "donner",
+   "bons": [
+    "arasaac:17038",
+    "arasaac:17040",
+    "arasaac:28431"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 1,
+   "texte": "chat",
+   "lemme": "chat",
+   "bons": [
+    "arasaac:2406",
+    "arasaac:7114",
+    "arasaac:9881",
+    "arasaac:9879",
+    "arasaac:38968"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 2,
+   "texte": "boit",
+   "lemme": "boire",
+   "bons": [
+    "arasaac:2276",
+    "arasaac:6061",
+    "arasaac:29716"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 7,
+   "texte": "tapis",
+   "lemme": "tapis",
+   "bons": [
+    "arasaac:2249"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 2,
+   "texte": "caresse",
+   "lemme": "caresser",
+   "bons": [
+    "arasaac:35471",
+    "arasaac:37195"
+   ]
+  }
+ ],
+ "02_tom_ballon": [
+  {
+   "phrase": 0,
+   "mot": 1,
+   "texte": "trouve",
+   "lemme": "trouver",
+   "bons": [
+    "arasaac:5990",
+    "arasaac:24741",
+    "arasaac:24742"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 3,
+   "texte": "ballon",
+   "lemme": "ballon",
+   "bons": [
+    "arasaac:2269",
+    "arasaac:3241"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 7,
+   "texte": "jardin",
+   "lemme": "jardin",
+   "bons": [
+    "arasaac:2434",
+    "arasaac:30608",
+    "arasaac:30609",
+    "arasaac:37986"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 2,
+   "texte": "lance",
+   "lemme": "lancer",
+   "bons": [
+    "arasaac:6542",
+    "arasaac:6543",
+    "arasaac:28449",
+    "arasaac:39180"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 1,
+   "texte": "ballon",
+   "lemme": "ballon",
+   "bons": [
+    "arasaac:2269",
+    "arasaac:3241"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 1,
+   "texte": "flotte",
+   "lemme": "flotter",
+   "bons": [
+    "arasaac:21876",
+    "arasaac:32904"
+   ]
+  }
+ ],
+ "03_ours_miel": [
+  {
+   "phrase": 0,
+   "mot": 2,
+   "texte": "ours",
+   "lemme": "ours",
+   "bons": [
+    "arasaac:2488"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "cherche",
+   "lemme": "chercher",
+   "bons": [
+    "arasaac:6946",
+    "arasaac:6947",
+    "arasaac:21466",
+    "arasaac:27391",
+    "arasaac:32156",
+    "arasaac:37116",
+    "arasaac:37238"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 1,
+   "texte": "abeilles",
+   "lemme": "abeille",
+   "bons": [
+    "arasaac:2239",
+    "arasaac:24823"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 2,
+   "texte": "gardent",
+   "lemme": "garder",
+   "bons": []
+  },
+  {
+   "phrase": 4,
+   "mot": 1,
+   "texte": "a",
+   "lemme": "avoir",
+   "bons": []
+  },
+  {
+   "phrase": 4,
+   "mot": 2,
+   "texte": "peur",
+   "lemme": "peur",
+   "bons": [
+    "arasaac:10261",
+    "arasaac:35571",
+    "arasaac:39248",
+    "arasaac:39668"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 8,
+   "texte": "enfuit",
+   "lemme": "enfuir",
+   "bons": [
+    "arasaac:31014",
+    "arasaac:31015"
+   ]
+  }
+ ],
+ "04_nina_grand_mere": [
+  {
+   "phrase": 0,
+   "mot": 1,
+   "texte": "va",
+   "lemme": "aller",
+   "bons": [
+    "arasaac:2432",
+    "arasaac:8142",
+    "arasaac:31758",
+    "arasaac:35093"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 4,
+   "texte": "grand-mère",
+   "lemme": "grand-mère",
+   "bons": [
+    "arasaac:2243",
+    "arasaac:10194",
+    "arasaac:23709",
+    "arasaac:23710"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 0,
+   "texte": "Rose",
+   "lemme": "Rose",
+   "bons": []
+  },
+  {
+   "phrase": 2,
+   "mot": 1,
+   "texte": "prépare",
+   "lemme": "préparer",
+   "bons": [
+    "arasaac:2342",
+    "arasaac:6190"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 5,
+   "texte": "pommes",
+   "lemme": "pomme",
+   "bons": [
+    "arasaac:2462",
+    "arasaac:13644",
+    "arasaac:13645"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 1,
+   "texte": "sort",
+   "lemme": "sortir",
+   "bons": [
+    "arasaac:5568"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 3,
+   "texte": "four",
+   "lemme": "four",
+   "bons": [
+    "arasaac:2426",
+    "arasaac:10135"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 2,
+   "texte": "goûte",
+   "lemme": "goûter",
+   "bons": [
+    "arasaac:28205",
+    "arasaac:28206",
+    "arasaac:28207"
+   ]
+  }
+ ],
+ "05_pluie": [
+  {
+   "phrase": 0,
+   "mot": 1,
+   "texte": "matin",
+   "lemme": "matin",
+   "bons": [
+    "arasaac:25704",
+    "arasaac:32848"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "met",
+   "lemme": "mettre",
+   "bons": []
+  },
+  {
+   "phrase": 2,
+   "mot": 1,
+   "texte": "saute",
+   "lemme": "sauter",
+   "bons": [
+    "arasaac:2804",
+    "arasaac:6607",
+    "arasaac:28447",
+    "arasaac:39052"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 5,
+   "texte": "goûter",
+   "lemme": "goûter",
+   "bons": [
+    "arasaac:4695",
+    "arasaac:7160",
+    "arasaac:28205",
+    "arasaac:28206",
+    "arasaac:28207",
+    "arasaac:28835"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 2,
+   "texte": "retire",
+   "lemme": "retirer",
+   "bons": [
+    "arasaac:5568",
+    "arasaac:11751"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 5,
+   "texte": "porte",
+   "lemme": "porte",
+   "bons": [
+    "arasaac:3244",
+    "arasaac:38750"
+   ]
+  }
+ ],
+ "06_dialogue_lapin": [
+  {
+   "phrase": 0,
+   "mot": 2,
+   "texte": "lapin",
+   "lemme": "lapin",
+   "bons": [
+    "arasaac:2351"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 3,
+   "texte": "potager",
+   "lemme": "potager",
+   "bons": [
+    "arasaac:2974",
+    "arasaac:37576"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 2,
+   "texte": "dit",
+   "lemme": "dire",
+   "bons": [
+    "arasaac:9692",
+    "arasaac:9693",
+    "arasaac:28663"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 2,
+   "texte": "voudrais",
+   "lemme": "vouloir",
+   "bons": [
+    "arasaac:5441",
+    "arasaac:31141",
+    "arasaac:36518"
+   ]
+  },
+  {
+   "phrase": 5,
+   "mot": 2,
+   "texte": "répond",
+   "lemme": "répondre",
+   "bons": [
+    "arasaac:9030",
+    "arasaac:9031",
+    "arasaac:28433"
+   ]
+  },
+  {
+   "phrase": 6,
+   "mot": 2,
+   "texte": "vais",
+   "lemme": "aller",
+   "bons": []
+  },
+  {
+   "phrase": 6,
+   "mot": 5,
+   "texte": "donner",
+   "lemme": "donner",
+   "bons": [
+    "arasaac:17038",
+    "arasaac:17040",
+    "arasaac:28431"
+   ]
+  }
+ ],
+ "07_deux_garcons": [
+  {
+   "phrase": 1,
+   "mot": 0,
+   "texte": "jouent",
+   "lemme": "jouer",
+   "bons": [
+    "arasaac:2439",
+    "arasaac:6537",
+    "arasaac:35717",
+    "arasaac:35723"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 2,
+   "texte": "parc",
+   "lemme": "parc",
+   "bons": [
+    "arasaac:2859",
+    "arasaac:2434"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 1,
+   "texte": "tombe",
+   "lemme": "tomber",
+   "bons": [
+    "arasaac:4582",
+    "arasaac:6067",
+    "arasaac:29674"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 4,
+   "texte": "balançoire",
+   "lemme": "balançoire",
+   "bons": [
+    "arasaac:4608",
+    "arasaac:25000",
+    "arasaac:39566"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 2,
+   "texte": "aide",
+   "lemme": "aider",
+   "bons": [
+    "arasaac:4570",
+    "arasaac:32648"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 1,
+   "texte": "pleure",
+   "lemme": "pleurer",
+   "bons": [
+    "arasaac:3239",
+    "arasaac:7147",
+    "arasaac:28645",
+    "arasaac:32298",
+    "arasaac:35881"
+   ]
+  }
+ ],
+ "08_poisson": [
+  {
+   "phrase": 0,
+   "mot": 1,
+   "texte": "a",
+   "lemme": "avoir",
+   "bons": [
+    "arasaac:7271",
+    "arasaac:32761"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 3,
+   "texte": "poisson",
+   "lemme": "poisson",
+   "bons": [
+    "arasaac:2520"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "nage",
+   "lemme": "nager",
+   "bons": [
+    "arasaac:6568",
+    "arasaac:25075",
+    "arasaac:31460"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 4,
+   "texte": "bocal",
+   "lemme": "bocal",
+   "bons": [
+    "arasaac:3322",
+    "arasaac:39114"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 2,
+   "texte": "nettoie",
+   "lemme": "nettoyer",
+   "bons": [
+    "arasaac:3351",
+    "arasaac:17269",
+    "arasaac:34824"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 4,
+   "texte": "samedi",
+   "lemme": "samedi",
+   "bons": [
+    "arasaac:6605",
+    "arasaac:37725"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 1,
+   "texte": "change",
+   "lemme": "changer",
+   "bons": [
+    "arasaac:8053",
+    "arasaac:31953",
+    "arasaac:40019"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 3,
+   "texte": "eau",
+   "lemme": "eau",
+   "bons": [
+    "arasaac:2248",
+    "arasaac:6889",
+    "arasaac:32464"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 2,
+   "texte": "froide",
+   "lemme": "froid",
+   "bons": [
+    "arasaac:4652",
+    "arasaac:26865"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 7,
+   "texte": "cache",
+   "lemme": "cacher",
+   "bons": [
+    "arasaac:4642",
+    "arasaac:6493"
+   ]
+  }
+ ],
+ "09_dragon": [
+  {
+   "phrase": 0,
+   "mot": 2,
+   "texte": "vit",
+   "lemme": "voir",
+   "bons": []
+  },
+  {
+   "phrase": 0,
+   "mot": 5,
+   "texte": "montagne",
+   "lemme": "montagne",
+   "bons": [
+    "arasaac:2909",
+    "arasaac:24404"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 0,
+   "texte": "Flamme",
+   "lemme": "flamme",
+   "bons": []
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "crache",
+   "lemme": "cracher",
+   "bons": [
+    "arasaac:7090",
+    "arasaac:15447",
+    "arasaac:16693",
+    "arasaac:16695"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 3,
+   "texte": "feu",
+   "lemme": "feu",
+   "bons": [
+    "arasaac:4654",
+    "arasaac:4664"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 6,
+   "texte": "a",
+   "lemme": "avoir",
+   "bons": []
+  },
+  {
+   "phrase": 1,
+   "mot": 7,
+   "texte": "peur",
+   "lemme": "peur",
+   "bons": [
+    "arasaac:10261",
+    "arasaac:35571",
+    "arasaac:39248",
+    "arasaac:39668"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 1,
+   "texte": "jour",
+   "lemme": "jour",
+   "bons": [
+    "arasaac:7022",
+    "arasaac:37371",
+    "arasaac:37731"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 5,
+   "texte": "arrive",
+   "lemme": "arriver",
+   "bons": [
+    "arasaac:11708",
+    "arasaac:13356",
+    "arasaac:16805",
+    "arasaac:16807"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 3,
+   "texte": "a",
+   "lemme": "avoir",
+   "bons": [
+    "arasaac:7271",
+    "arasaac:32761"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 1,
+   "texte": "veut",
+   "lemme": "vouloir",
+   "bons": [
+    "arasaac:5441",
+    "arasaac:31141",
+    "arasaac:36518"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 3,
+   "texte": "parler",
+   "lemme": "parler",
+   "bons": [
+    "arasaac:3345",
+    "arasaac:6517",
+    "arasaac:36544"
+   ]
+  },
+  {
+   "phrase": 5,
+   "mot": 0,
+   "texte": "Flamme",
+   "lemme": "flamme",
+   "bons": []
+  },
+  {
+   "phrase": 5,
+   "mot": 2,
+   "texte": "écoute",
+   "lemme": "écouter",
+   "bons": [
+    "arasaac:2381",
+    "arasaac:6572",
+    "arasaac:28659"
+   ]
+  }
+ ],
+ "10_on_generique": [
+  {
+   "phrase": 0,
+   "mot": 1,
+   "texte": "regarde",
+   "lemme": "regarder",
+   "bons": [
+    "arasaac:2474",
+    "arasaac:6564",
+    "arasaac:28673",
+    "arasaac:39155"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 3,
+   "texte": "étoiles",
+   "lemme": "étoile",
+   "bons": [
+    "arasaac:2752",
+    "arasaac:4644"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "dit",
+   "lemme": "dire",
+   "bons": [
+    "arasaac:9692",
+    "arasaac:9693",
+    "arasaac:28663"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 4,
+   "texte": "ciel",
+   "lemme": "ciel",
+   "bons": [
+    "arasaac:6978"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 5,
+   "texte": "dormir",
+   "lemme": "dormir",
+   "bons": [
+    "arasaac:2369",
+    "arasaac:6479",
+    "arasaac:28623"
+   ]
+  }
+ ],
+ "11_soeurs": [
+  {
+   "phrase": 0,
+   "mot": 4,
+   "texte": "sœurs",
+   "lemme": "sœur",
+   "bons": [
+    "arasaac:2422",
+    "arasaac:37966"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "dessine",
+   "lemme": "dessiner",
+   "bons": [
+    "arasaac:8088"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 3,
+   "texte": "maison",
+   "lemme": "maison",
+   "bons": [
+    "arasaac:2317",
+    "arasaac:6964"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 4,
+   "texte": "bleu",
+   "lemme": "bleu",
+   "bons": []
+  },
+  {
+   "phrase": 3,
+   "mot": 4,
+   "texte": "accroche",
+   "lemme": "accrocher",
+   "bons": [
+    "arasaac:36035"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 6,
+   "texte": "mur",
+   "lemme": "mur",
+   "bons": [
+    "arasaac:2860",
+    "arasaac:8266"
+   ]
+  }
+ ],
+ "12_loup_agneau": [
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "descend",
+   "lemme": "descendre",
+   "bons": [
+    "arasaac:2654",
+    "arasaac:6053",
+    "arasaac:24723",
+    "arasaac:28451"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 2,
+   "texte": "boit",
+   "lemme": "boire",
+   "bons": [
+    "arasaac:2276",
+    "arasaac:6061",
+    "arasaac:29716"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 3,
+   "texte": "regarde",
+   "lemme": "regarder",
+   "bons": [
+    "arasaac:2474",
+    "arasaac:6564",
+    "arasaac:28673",
+    "arasaac:39155"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 6,
+   "texte": "lèche",
+   "lemme": "lécher",
+   "bons": [
+    "arasaac:2702",
+    "arasaac:6449",
+    "arasaac:15355",
+    "arasaac:16611",
+    "arasaac:37025",
+    "arasaac:37026"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 2,
+   "texte": "a",
+   "lemme": "avoir",
+   "bons": []
+  },
+  {
+   "phrase": 4,
+   "mot": 3,
+   "texte": "peur",
+   "lemme": "peur",
+   "bons": [
+    "arasaac:10261",
+    "arasaac:35571",
+    "arasaac:39248",
+    "arasaac:39668"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 7,
+   "texte": "enfuit",
+   "lemme": "enfuir",
+   "bons": [
+    "arasaac:31014",
+    "arasaac:31015"
+   ]
+  }
+ ],
+ "13_velo": [
+  {
+   "phrase": 0,
+   "mot": 1,
+   "texte": "reçoit",
+   "lemme": "recevoir",
+   "bons": [
+    "arasaac:17044",
+    "arasaac:17042"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 3,
+   "texte": "vélo",
+   "lemme": "vélo",
+   "bons": [
+    "arasaac:2277",
+    "arasaac:6935",
+    "arasaac:39236"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 6,
+   "texte": "anniversaire",
+   "lemme": "anniversaire",
+   "bons": [
+    "arasaac:3087",
+    "arasaac:26781",
+    "arasaac:28492",
+    "arasaac:28491",
+    "arasaac:37363"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 0,
+   "texte": "Papa",
+   "lemme": "Papa",
+   "bons": [
+    "arasaac:2497",
+    "arasaac:31146"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 2,
+   "texte": "gonfle",
+   "lemme": "gonfler",
+   "bons": [
+    "arasaac:39648"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 1,
+   "texte": "monte",
+   "lemme": "monter",
+   "bons": []
+  },
+  {
+   "phrase": 2,
+   "mot": 5,
+   "texte": "roule",
+   "lemme": "rouler",
+   "bons": [
+    "arasaac:5517",
+    "arasaac:6045"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 8,
+   "texte": "portail",
+   "lemme": "portail",
+   "bons": [
+    "arasaac:37619",
+    "arasaac:37623"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 2,
+   "texte": "applaudit",
+   "lemme": "applaudir",
+   "bons": [
+    "arasaac:4563",
+    "arasaac:26615",
+    "arasaac:36682"
+   ]
+  }
+ ],
+ "14_fleurs": [
+  {
+   "phrase": 0,
+   "mot": 1,
+   "texte": "plante",
+   "lemme": "plante",
+   "bons": []
+  },
+  {
+   "phrase": 1,
+   "mot": 2,
+   "texte": "arrose",
+   "lemme": "arroser",
+   "bons": [
+    "arasaac:2816",
+    "arasaac:22082",
+    "arasaac:34173"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 4,
+   "texte": "jour",
+   "lemme": "jour",
+   "bons": [
+    "arasaac:7022",
+    "arasaac:37371",
+    "arasaac:37731"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 5,
+   "texte": "grandes",
+   "lemme": "grand",
+   "bons": [
+    "arasaac:4557",
+    "arasaac:4658",
+    "arasaac:25782",
+    "arasaac:39778"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 6,
+   "texte": "fleurs",
+   "lemme": "fleur",
+   "bons": [
+    "arasaac:3102",
+    "arasaac:7104"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 2,
+   "texte": "montre",
+   "lemme": "montrer",
+   "bons": [
+    "arasaac:11308",
+    "arasaac:16823",
+    "arasaac:31902",
+    "arasaac:39430"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 5,
+   "texte": "amis",
+   "lemme": "ami",
+   "bons": [
+    "arasaac:8487",
+    "arasaac:25790"
+   ]
+  }
+ ],
+ "15_maitresse": [
+  {
+   "phrase": 0,
+   "mot": 1,
+   "texte": "maîtresse",
+   "lemme": "maîtresse",
+   "bons": [
+    "arasaac:2456",
+    "arasaac:6555",
+    "arasaac:28003"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 2,
+   "texte": "lit",
+   "lemme": "lit",
+   "bons": []
+  },
+  {
+   "phrase": 0,
+   "mot": 4,
+   "texte": "histoire",
+   "lemme": "histoire",
+   "bons": [
+    "arasaac:6469",
+    "arasaac:6470"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "élèves",
+   "lemme": "élève",
+   "bons": [
+    "arasaac:5899",
+    "arasaac:5900",
+    "arasaac:6041",
+    "arasaac:6042",
+    "arasaac:32666",
+    "arasaac:32665"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 3,
+   "texte": "écoutent",
+   "lemme": "écouter",
+   "bons": [
+    "arasaac:2381",
+    "arasaac:6572",
+    "arasaac:28659"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 5,
+   "texte": "silence",
+   "lemme": "silence",
+   "bons": [
+    "arasaac:5936",
+    "arasaac:6071"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 3,
+   "texte": "histoires",
+   "lemme": "histoire",
+   "bons": [
+    "arasaac:6469",
+    "arasaac:6470"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 6,
+   "texte": "pose",
+   "lemme": "poser",
+   "bons": []
+  }
+ ],
+ "16_tortue": [
+  {
+   "phrase": 0,
+   "mot": 3,
+   "texte": "font",
+   "lemme": "faire",
+   "bons": []
+  },
+  {
+   "phrase": 0,
+   "mot": 5,
+   "texte": "course",
+   "lemme": "course",
+   "bons": [
+    "arasaac:11205",
+    "arasaac:37424",
+    "arasaac:38047"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "part",
+   "lemme": "partir",
+   "bons": [
+    "arasaac:2432"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 2,
+   "texte": "arrête",
+   "lemme": "arrêter",
+   "bons": [
+    "arasaac:7195",
+    "arasaac:7196",
+    "arasaac:36021",
+    "arasaac:37185"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 4,
+   "texte": "dormir",
+   "lemme": "dormir",
+   "bons": [
+    "arasaac:2369",
+    "arasaac:6479",
+    "arasaac:28623"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 7,
+   "texte": "arbre",
+   "lemme": "arbre",
+   "bons": [
+    "arasaac:2256",
+    "arasaac:3057"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 1,
+   "texte": "avance",
+   "lemme": "avancer",
+   "bons": [
+    "arasaac:2432",
+    "arasaac:21395",
+    "arasaac:39425"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 3,
+   "texte": "arrête",
+   "lemme": "arrêter",
+   "bons": [
+    "arasaac:7195",
+    "arasaac:7196",
+    "arasaac:36021",
+    "arasaac:37185"
+   ]
+  },
+  {
+   "phrase": 5,
+   "mot": 5,
+   "texte": "gagne",
+   "lemme": "gagner",
+   "bons": [
+    "arasaac:10155",
+    "arasaac:36541",
+    "arasaac:38986"
+   ]
+  },
+  {
+   "phrase": 5,
+   "mot": 7,
+   "texte": "course",
+   "lemme": "course",
+   "bons": [
+    "arasaac:11205",
+    "arasaac:37424",
+    "arasaac:38047"
+   ]
+  }
+ ],
+ "17_gateau_dialogue": [
+  {
+   "phrase": 1,
+   "mot": 3,
+   "texte": "cuisine",
+   "lemme": "cuisine",
+   "bons": [
+    "arasaac:33070"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 2,
+   "texte": "prépare",
+   "lemme": "préparer",
+   "bons": [
+    "arasaac:2342",
+    "arasaac:6190"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 4,
+   "texte": "gâteau",
+   "lemme": "gâteau",
+   "bons": [
+    "arasaac:2502",
+    "arasaac:2579",
+    "arasaac:10234"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 2,
+   "texte": "demande",
+   "lemme": "demander",
+   "bons": [
+    "arasaac:9840",
+    "arasaac:9843",
+    "arasaac:9847",
+    "arasaac:9844",
+    "arasaac:36051",
+    "arasaac:36159"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 2,
+   "texte": "peux",
+   "lemme": "pouvoir",
+   "bons": [
+    "arasaac:11750",
+    "arasaac:35949"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 4,
+   "texte": "aider",
+   "lemme": "aider",
+   "bons": [
+    "arasaac:4570",
+    "arasaac:32648"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 12,
+   "texte": "donne",
+   "lemme": "donner",
+   "bons": [
+    "arasaac:17038",
+    "arasaac:17040",
+    "arasaac:28431"
+   ]
+  }
+ ],
+ "18_neige": [
+  {
+   "phrase": 0,
+   "mot": 4,
+   "texte": "nuit",
+   "lemme": "nuit",
+   "bons": [
+    "arasaac:7181",
+    "arasaac:26997",
+    "arasaac:35789"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "fait",
+   "lemme": "faire",
+   "bons": [
+    "arasaac:11749",
+    "arasaac:32751"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 2,
+   "texte": "met",
+   "lemme": "mettre",
+   "bons": [
+    "arasaac:5514",
+    "arasaac:6989",
+    "arasaac:32757"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 2,
+   "texte": "revient",
+   "lemme": "revenir",
+   "bons": []
+  },
+  {
+   "phrase": 3,
+   "mot": 5,
+   "texte": "fond",
+   "lemme": "fondre",
+   "bons": [
+    "arasaac:7011"
+   ]
+  }
+ ],
+ "19_chiots": [
+  {
+   "phrase": 0,
+   "mot": 3,
+   "texte": "vieux",
+   "lemme": "vieux",
+   "bons": [
+    "arasaac:25796",
+    "arasaac:34894"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 4,
+   "texte": "chien",
+   "lemme": "chien",
+   "bons": [
+    "arasaac:2517",
+    "arasaac:7202",
+    "arasaac:38967"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "veille",
+   "lemme": "veiller",
+   "bons": []
+  },
+  {
+   "phrase": 2,
+   "mot": 1,
+   "texte": "jouent",
+   "lemme": "jouer",
+   "bons": [
+    "arasaac:2439",
+    "arasaac:6537",
+    "arasaac:35717",
+    "arasaac:35723"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 4,
+   "texte": "balle",
+   "lemme": "balle",
+   "bons": [
+    "arasaac:3241"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 2,
+   "texte": "garde",
+   "lemme": "garder",
+   "bons": []
+  },
+  {
+   "phrase": 4,
+   "mot": 3,
+   "texte": "poursuivent",
+   "lemme": "poursuivre",
+   "bons": [
+    "arasaac:7037",
+    "arasaac:7038"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 6,
+   "texte": "herbe",
+   "lemme": "herbe",
+   "bons": [
+    "arasaac:3113",
+    "arasaac:11214"
+   ]
+  }
+ ],
+ "20_sorciere": [
+  {
+   "phrase": 0,
+   "mot": 3,
+   "texte": "gentille",
+   "lemme": "gentille",
+   "bons": [
+    "arasaac:33994",
+    "arasaac:37800"
+   ]
+  },
+  {
+   "phrase": 0,
+   "mot": 4,
+   "texte": "sorcière",
+   "lemme": "sorcier",
+   "bons": [
+    "arasaac:25875",
+    "arasaac:38024"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 1,
+   "texte": "prépare",
+   "lemme": "préparer",
+   "bons": [
+    "arasaac:2342",
+    "arasaac:6190"
+   ]
+  },
+  {
+   "phrase": 1,
+   "mot": 4,
+   "texte": "verte",
+   "lemme": "vert",
+   "bons": [
+    "arasaac:4887",
+    "arasaac:4886"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 2,
+   "texte": "boit",
+   "lemme": "boire",
+   "bons": [
+    "arasaac:2276",
+    "arasaac:6061",
+    "arasaac:29716"
+   ]
+  },
+  {
+   "phrase": 2,
+   "mot": 5,
+   "texte": "dire",
+   "lemme": "dire",
+   "bons": [
+    "arasaac:9692",
+    "arasaac:9693",
+    "arasaac:28663"
+   ]
+  },
+  {
+   "phrase": 3,
+   "mot": 5,
+   "texte": "petit",
+   "lemme": "petit",
+   "bons": [
+    "arasaac:4571",
+    "arasaac:4716",
+    "arasaac:25839"
+   ]
+  },
+  {
+   "phrase": 4,
+   "mot": 3,
+   "texte": "rire",
+   "lemme": "rire",
+   "bons": [
+    "arasaac:35555",
+    "arasaac:38792"
+   ]
+  }
+ ]
+}

@@ -88,6 +88,9 @@ def main() -> None:
             continue
         url = IMAGE_URL.format(id=picto["id"]) if picto["source"] == "arasaac" else picto["url"]
         response = client.get(url)
+        if response.status_code == 404 and picto["source"] == "arasaac":
+            # Quelques pictogrammes n'existent qu'en 500 px.
+            response = client.get(url.replace("_300.png", "_500.png"))
         response.raise_for_status()
         content = response.content
         if url.lower().endswith(".svg"):

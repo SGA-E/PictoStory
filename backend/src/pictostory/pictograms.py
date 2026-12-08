@@ -121,6 +121,7 @@ class ArasaacProvider:
             Pictogram(
                 id=item["_id"],
                 keywords=[k.get("keyword", "") for k in item.get("keywords", [])],
+                categories=list(item.get("categories") or []),
             )
             for item in filter_by_pos(self._fetch(lemma), lemma, pos)
         ]

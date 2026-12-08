@@ -18,6 +18,7 @@ class Pictogram:
     source: str = "arasaac"  # « arasaac » ou « globalsymbols » (banque de secours)
     url: str = ""  # adresse de l'image, pour les banques autres qu'ARASAAC
     credit: str = ""  # nom de la banque d'origine (ex. « Mulberry Symbols »), pour les crédits
+    categories: list[str] = field(default_factory=list)  # thèmes ARASAAC, en anglais (« football », « family »)
 
     @property
     def image_url(self) -> str:
