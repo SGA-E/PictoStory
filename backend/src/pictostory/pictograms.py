@@ -2,8 +2,11 @@
 
 `ArasaacProvider` interroge l'API publique d'ARASAAC (https://arasaac.org,
 licence CC BY-NC-SA) et met les réponses en cache sur disque pour pouvoir
-travailler ensuite sans connexion. `InMemoryProvider` sert aux tests et aux
-pictogrammes ajoutés à la main.
+travailler ensuite sans connexion. Quand ARASAAC n'a rien pour un mot,
+`GlobalSymbolsProvider` cherche dans d'autres banques libres via Global
+Symbols (https://globalsymbols.com) : Mulberry, Sclera... `default_provider()`
+enchaîne les deux. `InMemoryProvider` sert aux tests et aux pictogrammes
+ajoutés à la main.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ import httpx
 from .models import Pictogram
 
 ARASAAC_API = "https://api.arasaac.org/v1"
+GLOBAL_SYMBOLS_API = "https://globalsymbols.com/api/v1"
 
 
 class PictogramProvider(Protocol):
@@ -56,6 +60,25 @@ def filter_by_pos(items: list[dict], lemma: str, pos: str | None) -> list[dict]:
     return kept or items
 
 
+def lemma_variants(lemma: str, pos: str | None) -> list[str]:
+    """Autres formes à essayer quand un mot n'a pas de pictogramme.
+
+    Verbe : la forme pronominale (« enfuir » → « s'enfuir »).
+    Nom ou adjectif : le masculin, car spaCy laisse parfois le féminin
+    (« gentille » → « gentil », « dorée » → « doré »).
+    """
+    low = lemma.lower()
+    if pos == "VERB":
+        prefix = "s'" if low[:1] in "aeiouyéèêh" else "se "
+        return [prefix + low]
+    variants = []
+    for end, repl in (("lle", "l"), ("nne", "n"), ("ée", "é"), ("euse", "eux"), ("ive", "if"), ("ère", "er"), ("e", "")):
+        if low.endswith(end) and len(low) > len(end) + 2:
+            variants.append(low[: -len(end)] + repl)
+            break
+    return variants
+
+
 class InMemoryProvider:
     def __init__(self, index: dict[str, list[Pictogram]] | None = None):
         self.index = {k.lower(): v for k, v in (index or {}).items()}
@@ -93,7 +116,7 @@ class ArasaacProvider:
         path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         return data
 
-    def search(self, lemma: str, pos: str | None = None) -> list[Pictogram]:
+    def _search_one(self, lemma: str, pos: str | None) -> list[Pictogram]:
         return [
             Pictogram(
                 id=item["_id"],
@@ -101,3 +124,105 @@ class ArasaacProvider:
             )
             for item in filter_by_pos(self._fetch(lemma), lemma, pos)
         ]
+
+    def search(self, lemma: str, pos: str | None = None) -> list[Pictogram]:
+        for form in [lemma, *lemma_variants(lemma, pos)]:
+            found = self._search_one(form, pos)
+            if found:
+                return found
+        return []
+
+
+# Banques de Global Symbols retenues en secours, de la plus proche du style
+# d'ARASAAC à la plus éloignée. ARASAAC (17) est déjà interrogé directement ;
+# les Blissymbolics (16) sont des symboles abstraits, peu lisibles par un enfant.
+GLOBAL_SYMBOLS_SETS = {
+    13: "Mulberry Symbols",
+    205: "Mulberry Additional Symbols",
+    86: "Mulberry Plus Collection",
+    81: "Sclera Symbols",
+    14: "Jellow",
+    15: "Tawasol",
+    120: "AAC Image Library",
+}
+GLOBAL_SYMBOLS_POS = {"NOUN": "noun", "PROPN": "noun", "VERB": "verb", "ADJ": "adjective", "ADV": "adverb"}
+
+
+class GlobalSymbolsProvider:
+    """Banque de secours : d'autres jeux de pictogrammes libres, via Global Symbols.
+
+    On ne garde qu'un pictogramme dont l'étiquette est exactement le mot
+    cherché (« soir » oui, « soir du sabbat » non), et seulement dans les
+    banques de GLOBAL_SYMBOLS_SETS.
+    """
+
+    def __init__(self, cache_dir: Path | None = None, timeout: float = 10.0):
+        self.cache_dir = cache_dir or Path.home() / ".cache" / "pictostory" / "globalsymbols"
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self.client = httpx.Client(timeout=timeout)
+
+    def _fetch(self, query: str) -> list[dict]:
+        safe = "".join(c if c.isalnum() else "_" for c in query.lower())
+        path = self.cache_dir / f"fra_{safe}.json"
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
+        params = {"query": query, "language": "fra", "language_iso_format": "639-3", "limit": 50}
+        try:
+            response = self.client.get(f"{GLOBAL_SYMBOLS_API}/labels/search", params=params)
+        except httpx.HTTPError:
+            return []
+        if response.status_code != 200:
+            return []
+        data = response.json()
+        path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        return data
+
+    def search(self, lemma: str, pos: str | None = None) -> list[Pictogram]:
+        forms = {f.lower() for f in [lemma, *lemma_variants(lemma, pos)]}
+        wanted_pos = GLOBAL_SYMBOLS_POS.get(pos or "")
+        found: list[tuple[int, Pictogram]] = []
+        seen = set()
+        for label in self._fetch(lemma):
+            picto = label.get("picto") or {}
+            set_id = picto.get("symbolset_id")
+            if set_id not in GLOBAL_SYMBOLS_SETS or picto.get("id") in seen:
+                continue
+            parts = [p.strip().lower() for p in (label.get("text") or "").split(",")]
+            if not forms & set(parts):
+                continue
+            if wanted_pos and picto.get("part_of_speech") not in (wanted_pos, None, ""):
+                continue
+            seen.add(picto.get("id"))
+            rank = list(GLOBAL_SYMBOLS_SETS).index(set_id)
+            found.append(
+                (
+                    rank,
+                    Pictogram(
+                        id=picto["id"],
+                        keywords=[p for p in parts if p],
+                        source="globalsymbols",
+                        url=picto.get("image_url", ""),
+                        credit=GLOBAL_SYMBOLS_SETS[set_id],
+                    ),
+                )
+            )
+        return [p for _, p in sorted(found, key=lambda x: x[0])]
+
+
+class ChainedProvider:
+    """Interroge les banques dans l'ordre et s'arrête à la première qui trouve."""
+
+    def __init__(self, providers: list[PictogramProvider]):
+        self.providers = providers
+
+    def search(self, lemma: str, pos: str | None = None) -> list[Pictogram]:
+        for provider in self.providers:
+            found = provider.search(lemma, pos)
+            if found:
+                return found
+        return []
+
+
+def default_provider() -> ChainedProvider:
+    """ARASAAC d'abord ; les autres banques seulement pour les mots qu'il n'a pas."""
+    return ChainedProvider([ArasaacProvider(), GlobalSymbolsProvider()])

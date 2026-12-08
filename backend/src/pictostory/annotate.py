@@ -64,6 +64,10 @@ def annotate_story(
                 )
                 # Un pictogramme douteux n'est pas affiché tant que l'enseignant ne l'a pas validé.
                 token.to_validate = bool(token.candidates) and token.confidence < CONFIDENCE_THRESHOLD
+                # Une image d'une autre banque qu'ARASAAC est toujours montrée à
+                # l'enseignant : le style change, il décide si elle convient.
+                if token.pictogram is not None and token.pictogram.source != "arasaac":
+                    token.to_validate = True
             tokens.append(token)
         sentences.append(Sentence(text=sent.text, tokens=tokens))
 

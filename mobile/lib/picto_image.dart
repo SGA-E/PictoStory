@@ -16,7 +16,7 @@ class PictoImage extends StatelessWidget {
       image: true,
       label: label,
       child: Image.asset(
-        'assets/pictos/${pictogram.id}.png',
+        pictogram.assetPath,
         width: size,
         height: size,
         errorBuilder: (_, _, _) => Image.network(
@@ -35,3 +35,11 @@ const arasaacCredit =
     'Les symboles pictographiques utilisés sont la propriété du Gouvernement '
     "d'Aragon et ont été créés par Sergio Palao pour ARASAAC (https://arasaac.org), "
     'qui les distribue sous licence Creative Commons BY-NC-SA.';
+
+/// Banques de secours, utilisées seulement quand ARASAAC n'a pas d'image.
+const otherBanksCredit =
+    "Quand ARASAAC n'a pas d'image pour un mot, PictoStory en cherche une via "
+    'Global Symbols (https://globalsymbols.com) dans ces banques : '
+    'Mulberry Symbols, Mulberry Additional Symbols et Mulberry Plus Collection '
+    '(CC BY-SA 4.0), Sclera Symbols (CC BY-NC 4.0), Jellow (CC BY-NC-SA 4.0), '
+    'Tawasol (CC BY-SA 4.0), AAC Image Library (CC BY-NC-SA 4.0).';

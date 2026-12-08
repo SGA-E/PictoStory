@@ -58,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => showAboutDialog(
               context: context,
               applicationName: 'PictoStory',
-              children: const [Text(arasaacCredit)],
+              children: const [Text(arasaacCredit), SizedBox(height: 12), Text(otherBanksCredit)],
             ),
           ),
         ],

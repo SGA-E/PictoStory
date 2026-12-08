@@ -9,16 +9,16 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from .annotate import annotate_story
-from .pictograms import ArasaacProvider
+from .pictograms import ChainedProvider, default_provider
 
 app = FastAPI(title="PictoStory")
-_provider: ArasaacProvider | None = None
+_provider: ChainedProvider | None = None
 
 
-def get_provider() -> ArasaacProvider:
+def get_provider() -> ChainedProvider:
     global _provider
     if _provider is None:
-        _provider = ArasaacProvider()
+        _provider = default_provider()
     return _provider
 
 
