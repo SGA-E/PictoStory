@@ -4,6 +4,7 @@ import '../models.dart';
 import '../picto_image.dart';
 import '../theme.dart';
 import '../words.dart';
+import 'characters_screen.dart';
 
 /// Écran de l'enseignant : tous les pronoms de l'histoire sont affichés avec
 /// ce qu'ils désignent, et chaque mot avec son pictogramme. Ce dont
@@ -24,6 +25,14 @@ class _VerifyScreenState extends State<VerifyScreen> {
   final _keys = <TokenRef, GlobalKey>{};
 
   Story get story => widget.story;
+
+  Future<void> _editCharacters() async {
+    await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => CharactersScreen(story: story, onSaved: widget.onChanged)),
+    );
+    if (mounted) setState(() {});
+  }
 
   GlobalKey _keyFor(TokenRef ref) => _keys.putIfAbsent(ref, GlobalKey.new);
 
@@ -100,7 +109,16 @@ class _VerifyScreenState extends State<VerifyScreen> {
   Widget build(BuildContext context) {
     final toCheck = story.toCheck;
     return Scaffold(
-      appBar: AppBar(title: Text(story.title)),
+      appBar: AppBar(
+        title: Text(story.title),
+        actions: [
+          TextButton.icon(
+            onPressed: _editCharacters,
+            icon: const Icon(Icons.people),
+            label: const Text('Personnages'),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           _StatusBar(

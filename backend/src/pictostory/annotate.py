@@ -34,7 +34,7 @@ def annotate_story(
     llm: ChoiceLLM | None = None,
 ) -> Story:
     nlp = load_nlp(model) if model else load_nlp()
-    known = [KnownCharacter.parse(k) for k in known_characters or []]
+    known = [KnownCharacter.parse(k).with_gender_from_aliases(nlp) for k in known_characters or []]
     add_known_characters(nlp, known)
     if disambiguator is None:
         # Le modèle local ne choisit pas mieux que la première image d'ARASAAC

@@ -4,6 +4,7 @@ import '../models.dart';
 import '../picto_image.dart';
 import '../story_repository.dart';
 import '../theme.dart';
+import 'characters_screen.dart';
 import 'read_screen.dart';
 import 'verify_screen.dart' show VerifyScreen, remainingLabel;
 
@@ -30,6 +31,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openVerify(StoryEntry entry, Story story) async {
+    // D'abord la liste des personnages, une fois par histoire.
+    if (!story.charactersConfirmed) {
+      final done = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => CharactersScreen(story: story, onSaved: () => widget.repository.save(entry, story)),
+        ),
+      );
+      if (done != true || !mounted) return _refresh();
+    }
     await Navigator.push(
       context,
       MaterialPageRoute(

@@ -43,17 +43,45 @@ class KnownCharacter:
     """Personnage déclaré par l'enseignant ou tiré de l'ontologie.
 
     Syntaxe texte : « Blanquette: chèvre, coureuse » (nom, puis autres noms
-    communs qui la désignent dans l'histoire).
+    communs qui la désignent dans l'histoire). L'enseignant peut dire si l'on
+    parle du personnage avec « il » ou « elle » : « Flamme (il): dragon ».
+    Sinon, le genre vient du premier nom commun (« dragon » → il).
     """
 
     name: str
     aliases: list[str] = field(default_factory=list)
+    gender: str | None = None  # "Masc", "Fem" ou None
+    number: str | None = None
 
     @classmethod
-    def parse(cls, spec: str) -> "KnownCharacter":
+    def parse(cls, spec: str) -> KnownCharacter:
         name, _, rest = spec.partition(":")
         aliases = [a.strip().lower() for a in rest.split(",") if a.strip()]
-        return cls(name=name.strip(), aliases=aliases)
+        name = name.strip()
+        gender = number = None
+        if name.endswith(")") and "(" in name:
+            name, _, pronoun = name[:-1].rpartition("(")
+            name = name.strip()
+            gender, number = PRONOUN_GENDER.get(pronoun.strip().lower(), (None, None))
+        return cls(name=name, aliases=aliases, gender=gender, number=number)
+
+    def with_gender_from_aliases(self, nlp: Language) -> KnownCharacter:
+        """« Flamme: dragon » sans « (il) » : le genre du mot « dragon »."""
+        if self.gender is not None:
+            return self
+        for alias in self.aliases:
+            gender = _morph(nlp(alias)[-1], "Gender")
+            if gender:
+                return KnownCharacter(self.name, self.aliases, gender, self.number)
+        return self
+
+
+PRONOUN_GENDER = {
+    "il": ("Masc", "Sing"),
+    "elle": ("Fem", "Sing"),
+    "ils": ("Masc", "Plur"),
+    "elles": ("Fem", "Plur"),
+}
 
 
 @lru_cache(maxsize=2)
@@ -267,7 +295,7 @@ def find_characters(
 
     for k in known or []:
         cid = _slug(k.name)
-        characters[cid] = Character(id=cid, name=k.name, aliases=list(k.aliases))
+        characters[cid] = Character(id=cid, name=k.name, aliases=list(k.aliases), gender=k.gender, number=k.number)
         is_common_noun = not any(w[:1].isupper() for w in k.name.split())
         for alias in k.aliases + ([k.name.lower()] if is_common_noun else []):
             alias_to_char[alias] = cid
@@ -317,7 +345,8 @@ def find_characters(
     )
     recurring = {lemma for lemma, n in subject_nouns.items() if n >= min_subject_count}
 
-    gender_from_noun: set[str] = set()
+    # Le genre donné par l'enseignant (ou par son « dragon ») passe avant tout.
+    gender_from_noun: set[str] = {_slug(k.name) for k in known or [] if k.gender}
     for tok in doc:
         if tok.pos_ != "NOUN" or tok.i in token_to_char:
             continue
