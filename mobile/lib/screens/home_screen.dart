@@ -1,28 +1,73 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
+import '../ocr.dart';
 import '../picto_image.dart';
 import '../story_repository.dart';
 import '../theme.dart';
 import 'characters_screen.dart';
+import 'import_screen.dart';
 import 'read_screen.dart';
 import 'verify_screen.dart' show VerifyScreen, remainingLabel;
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.repository});
+  const HomeScreen({super.key, required this.repository, this.reader, this.photos});
   final StoryRepository repository;
+
+  /// Lecture des photos et appareil photo, remplaçables dans les tests.
+  final TextReader? reader;
+  final PhotoSource? photos;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late Future<List<(StoryEntry, Story)>> _stories = _load();
+  late Future<List<(StoryEntry, Story?)>> _stories = _load();
 
-  Future<List<(StoryEntry, Story)>> _load() async {
+  Future<List<(StoryEntry, Story?)>> _load() async {
     final entries = await widget.repository.list();
-    return [for (final e in entries) (e, await widget.repository.load(e))];
+    return [for (final e in entries) (e, e.pending ? null : await widget.repository.load(e))];
   }
+
+  Future<void> _openImport() async {
+    final added = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ImportScreen(
+          reader: widget.reader ?? MlKitTextReader(),
+          photos: widget.photos ?? ImagePickerSource(),
+          onSave: widget.repository.addText,
+        ),
+      ),
+    );
+    if (added == true) _refresh();
+  }
+
+  void _showText(StoryEntry entry) => showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(entry.title),
+          content: SingleChildScrollView(child: Text(entry.text ?? '', style: const TextStyle(fontSize: 18))),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer'))],
+        ),
+      );
+
+  Widget _pendingCard(StoryEntry entry) => Card(
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          title: Text(entry.title, style: const TextStyle(fontSize: 20)),
+          subtitle: const Text(
+            'Texte relu. L’analyse (pronoms, pictogrammes) arrive dans une prochaine version.',
+            style: TextStyle(fontSize: 16),
+          ),
+          trailing: OutlinedButton.icon(
+            onPressed: () => _showText(entry),
+            icon: const Icon(Icons.article),
+            label: const Text('Texte'),
+          ),
+        ),
+      );
 
   void _refresh() => setState(() => _stories = _load());
 
@@ -85,7 +130,9 @@ class _HomeScreenState extends State<HomeScreen> {
             itemCount: stories.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, i) {
-              final (entry, story) = stories[i];
+              final (entry, analysed) = stories[i];
+              if (analysed == null) return _pendingCard(entry);
+              final story = analysed;
               final remaining = story.toCheck.length;
               final label = remainingLabel(story.pronounsToCheck.length, story.pictosToCheck.length);
               return Card(
@@ -116,6 +163,11 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           );
         },
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openImport,
+        icon: const Icon(Icons.add_a_photo),
+        label: const Text('Nouvelle histoire'),
       ),
     );
   }
