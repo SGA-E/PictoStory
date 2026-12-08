@@ -167,3 +167,19 @@ def test_l_enseignant_corrige_un_pronom():
     s, t = next((i, j) for i, s in enumerate(story.sentences) for j, t in enumerate(s.tokens) if t.text == "Il")
     tok = story.validate_reference(s, t, "hugo")
     assert tok.character_id == "hugo" and tok.reference_sure
+
+
+def test_l_enseignant_dit_il_ou_elle():
+    from pictostory.nlp import KnownCharacter, load_nlp
+
+    k = KnownCharacter.parse("Flamme (il): dragon")
+    assert (k.name, k.aliases, k.gender) == ("Flamme", ["dragon"], "Masc")
+    assert KnownCharacter.parse("Mamie Rose").gender is None
+    # Sans « (il) » ni « (elle) » : le genre du nom commun donné.
+    k = KnownCharacter.parse("Tortue: tortue").with_gender_from_aliases(load_nlp())
+    assert k.gender == "Fem"
+
+
+def test_le_genre_donne_par_l_enseignant_passe_avant():
+    story = annotate_story("Flamme crache du feu. Elle a peur.", InMemoryProvider(), known_characters=["Flamme (il)"])
+    assert story.characters[0].gender == "Masc"

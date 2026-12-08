@@ -54,10 +54,14 @@ class Character {
   Character({required this.id, required this.name, this.gender, this.number, this.aliases = const []});
 
   final String id;
-  final String name;
-  final String? gender;
-  final String? number;
-  final List<String> aliases;
+  String name;
+
+  /// « Masc » (on dit « il »), « Fem » (« elle ») ou null.
+  String? gender;
+  String? number;
+
+  /// Autres noms qui le désignent dans l'histoire (« dragon », « grand-mère »).
+  List<String> aliases;
 
   factory Character.fromJson(Map<String, dynamic> json) => Character(
         id: json['id'] as String,
@@ -181,12 +185,43 @@ class TokenRef {
   int get hashCode => Object.hash(sentence, token);
 }
 
+/// Un personnage tel que l'enseignant le décrit sur l'écran « Personnages ».
+class CharacterDraft {
+  CharacterDraft({this.id, this.name = '', this.gender, this.aliases = const []});
+
+  /// null pour un personnage ajouté par l'enseignant.
+  final String? id;
+  String name;
+  String? gender;
+  List<String> aliases;
+
+  factory CharacterDraft.of(Character c) =>
+      CharacterDraft(id: c.id, name: c.name, gender: c.gender, aliases: [...c.aliases]);
+}
+
+/// Identifiant d'un personnage : même règle que _slug côté Python.
+String characterSlug(String name) => name
+    .toLowerCase()
+    .replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '-')
+    .replaceAll(RegExp(r'^-+|-+$'), '');
+
+/// Genre d'un pronom sujet ou complément, quand il le dit (« lui » ne le dit pas).
+const _pronounGender = {'il': 'Masc', 'ils': 'Masc', 'le': 'Masc', 'elle': 'Fem', 'elles': 'Fem', 'la': 'Fem'};
+
 class Story {
-  Story({required this.title, required this.sentences, required this.characters});
+  Story({
+    required this.title,
+    required this.sentences,
+    required this.characters,
+    this.charactersConfirmed = false,
+  });
 
   final String title;
   final List<Sentence> sentences;
   final List<Character> characters;
+
+  /// L'enseignant a vérifié la liste des personnages.
+  bool charactersConfirmed;
 
   factory Story.fromJson(Map<String, dynamic> json, {String title = ''}) => Story(
         title: json['title'] as String? ?? title,
@@ -196,12 +231,14 @@ class Story {
         characters: [
           for (final c in json['characters'] as List) Character.fromJson(c as Map<String, dynamic>)
         ],
+        charactersConfirmed: json['characters_confirmed'] as bool? ?? false,
       );
 
   Map<String, dynamic> toJson() => {
         'title': title,
         'sentences': [for (final s in sentences) s.toJson()],
         'characters': [for (final c in characters) c.toJson()],
+        if (charactersConfirmed) 'characters_confirmed': true,
       };
 
   Token tokenAt(TokenRef ref) => sentences[ref.sentence].tokens[ref.token];
@@ -307,5 +344,87 @@ class Story {
     token.characterId = isCharacter ? choice : null;
     token.referent = choice != null && !isCharacter ? choice : null;
     token.referenceSure = true;
+  }
+
+  /// L'enseignant a corrigé la liste des personnages.
+  ///
+  /// - un personnage retiré n'est plus relié à rien ; ses pronoms sont à vérifier ;
+  /// - un prénom ajouté est relié partout où il apparaît dans le texte, comme
+  ///   ses autres noms (« le dragon ») ;
+  /// - un pronom qui ne s'accorde pas avec le personnage (« elle » pour un
+  ///   dragon dont on dit « il ») est à vérifier.
+  void applyCharacters(List<CharacterDraft> drafts) {
+    final kept = <String>{};
+    final updated = <Character>[];
+    for (final d in drafts) {
+      final name = d.name.trim();
+      if (name.isEmpty) continue;
+      final aliases = [for (final a in d.aliases) if (_bareNoun(a).isNotEmpty) _bareNoun(a)];
+      Character? c = d.id == null ? null : character(d.id);
+      if (c == null) {
+        var id = characterSlug(name);
+        if (id.isEmpty) continue;
+        while (kept.contains(id) || (character(id) != null && !drafts.any((o) => o.id == id))) {
+          id = '$id-2';
+        }
+        c = Character(id: id, name: name, number: 'Sing');
+      }
+      c
+        ..name = name
+        ..gender = d.gender
+        ..aliases = aliases;
+      kept.add(c.id);
+      updated.add(c);
+    }
+
+    final nameWords = <String, String>{};
+    final aliasWords = <String, String>{};
+    for (final c in updated) {
+      for (final w in c.name.split(RegExp(r'\s+'))) {
+        if (w.isNotEmpty) nameWords[w.toLowerCase()] = c.id;
+      }
+      for (final a in c.aliases) {
+        aliasWords[a] = c.id;
+      }
+    }
+
+    for (final s in sentences) {
+      for (final t in s.tokens) {
+        if (t.characterId != null && !kept.contains(t.characterId)) {
+          t.characterId = null;
+          if (t.isPronoun) t.referenceSure = false;
+        }
+        if (t.isPronoun) continue;
+        final low = t.text.toLowerCase();
+        final isName = t.text.isNotEmpty && t.text[0] != t.text[0].toLowerCase() && nameWords.containsKey(low);
+        final isAlias = t.pos == 'NOUN' && (aliasWords.containsKey(low) || aliasWords.containsKey(t.lemma.toLowerCase()));
+        if (isName) {
+          t.characterId = nameWords[low];
+        } else if (isAlias && t.characterId == null) {
+          t.characterId = aliasWords[low] ?? aliasWords[t.lemma.toLowerCase()];
+        }
+      }
+    }
+
+    characters
+      ..clear()
+      ..addAll(updated);
+
+    for (final r in pronouns) {
+      final t = tokenAt(r);
+      final c = character(t.characterId);
+      final g = _pronounGender[t.text.toLowerCase()];
+      if (c != null && c.gender != null && g != null && g != c.gender) t.referenceSure = false;
+    }
+    charactersConfirmed = true;
+  }
+
+  /// « un dragon » → « dragon », « la grand-mère » → « grand-mère ».
+  static String _bareNoun(String text) {
+    final t = text.trim().toLowerCase();
+    for (final det in const ['un ', 'une ', 'le ', 'la ', 'les ', 'des ', "l'", 'l’']) {
+      if (t.startsWith(det)) return t.substring(det.length).trim();
+    }
+    return t;
   }
 }
