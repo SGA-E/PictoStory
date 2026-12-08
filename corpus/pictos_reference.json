@@ -1070,8 +1070,10 @@
    "phrase": 0,
    "mot": 1,
    "texte": "plante",
-   "lemme": "plante",
-   "bons": []
+   "lemme": "planter",
+   "bons": [
+    "arasaac:2828"
+   ]
   },
   {
    "phrase": 1,
@@ -1156,8 +1158,12 @@
    "phrase": 0,
    "mot": 2,
    "texte": "lit",
-   "lemme": "lit",
-   "bons": []
+   "lemme": "lire",
+   "bons": [
+    "arasaac:7141",
+    "arasaac:28643",
+    "arasaac:31680"
+   ]
   },
   {
    "phrase": 0,

@@ -38,7 +38,8 @@ def evaluate_corpus(corpus: Path, provider: PictogramProvider, disambiguator) ->
                     "texte": row["texte"],
                     "bons": row["bons"],
                     "obtenu": got,
-                    "correct": got in row["bons"],
+                    # Liste vide : aucune image ne convient, donc n'en montrer aucune est juste.
+                    "correct": got in row["bons"] or (not row["bons"] and got is None),
                     "sur": not token.to_validate,
                 }
             )
@@ -49,13 +50,17 @@ def summary(results: list[dict]) -> str:
     with_answer = [r for r in results if r["bons"]]
     correct = sum(r["correct"] for r in with_answer)
     without = [r for r in results if not r["bons"]]
+    without_shown = [r for r in without if r["obtenu"] is not None]
     sure = [r for r in results if r["sur"]]
     sure_wrong = [r for r in sure if not r["correct"]]
     lines = [
         f"Bon pictogramme choisi : {correct}/{len(with_answer)} ({100 * correct // max(1, len(with_answer))} %)",
         f"À vérifier par l'enseignant : {len(results) - len(sure)}/{len(results)}",
         f"Erreurs parmi les pictogrammes « sûrs » : {len(sure_wrong)}/{len(sure)}",
-        f"Mots sans bon pictogramme proposé : {len(without)}, dont {sum(not r['sur'] for r in without)} à vérifier",
+        (
+            f"Mots sans bon pictogramme : {len(without)}, dont {len(without) - len(without_shown)} laissés sans image"
+            f" et {sum(not r['sur'] for r in without_shown)} montrés à vérifier"
+        ),
     ]
     return "\n".join(lines)
 
