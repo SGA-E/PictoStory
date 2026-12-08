@@ -5,23 +5,44 @@
 import 'words.dart';
 
 class Pictogram {
-  Pictogram({required this.id, required this.keywords, this.source = 'arasaac'});
+  Pictogram({
+    required this.id,
+    required this.keywords,
+    this.source = 'arasaac',
+    this.url = '',
+    this.credit = '',
+  });
 
   final int id;
   final List<String> keywords;
+
+  /// « arasaac », ou « globalsymbols » pour une banque de secours.
   final String source;
 
-  String get imageUrl => source == 'arasaac'
-      ? 'https://static.arasaac.org/pictograms/$id/${id}_500.png'
-      : '';
+  /// Adresse de l'image pour les banques autres qu'ARASAAC.
+  final String url;
+
+  /// Banque d'origine (« Mulberry Symbols »...), vide pour ARASAAC.
+  final String credit;
+
+  bool get isArasaac => source == 'arasaac';
+
+  String get imageUrl =>
+      isArasaac ? 'https://static.arasaac.org/pictograms/$id/${id}_500.png' : url;
+
+  /// Image fournie avec l'appli (même nom que dans tools/preparer_histoires_tablette.py).
+  String get assetPath => isArasaac ? 'assets/pictos/$id.png' : 'assets/pictos/${source}_$id.png';
 
   factory Pictogram.fromJson(Map<String, dynamic> json) => Pictogram(
         id: json['id'] as int,
         keywords: List<String>.from(json['keywords'] ?? const []),
         source: json['source'] as String? ?? 'arasaac',
+        url: json['url'] as String? ?? '',
+        credit: json['credit'] as String? ?? '',
       );
 
-  Map<String, dynamic> toJson() => {'id': id, 'keywords': keywords, 'source': source};
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'keywords': keywords, 'source': source, 'url': url, 'credit': credit};
 }
 
 class Character {

@@ -7,7 +7,7 @@ Deux écrans pour chaque histoire :
 
 Les histoires d'exemple (`assets/histoires/`) viennent du corpus public (`corpus/`), annotées par le pipeline Python sans LLM avec `tools/preparer_histoires_tablette.py`, qui télécharge aussi leurs pictogrammes dans `assets/pictos/` (licence CC BY-NC-SA, voir `assets/pictos/LICENCE.md`). Elles ont le format de `Story.to_dict()` (voir `backend/src/pictostory/models.py`), avec en plus un champ `title`.
 
-Pas encore fait : lancer le pipeline sur la tablette (OCR, spaCy, modèle de langue) et importer une photo d'histoire. Le choix du pictogramme se fait encore sans IA (le premier proposé par ARASAAC).
+Pas encore fait : lancer le pipeline sur la tablette (OCR, spaCy, modèle de langue) et importer une photo d'histoire. Le choix du pictogramme se fait encore sans IA (le premier proposé par ARASAAC). Quand ARASAAC n'a rien, une image d'une autre banque libre (via Global Symbols) est proposée, toujours « à vérifier » et marquée « autre banque ».
 
 ## Lancer
 

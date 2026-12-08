@@ -15,13 +15,15 @@ class Pictogram:
 
     id: int
     keywords: list[str]
-    source: str = "arasaac"
+    source: str = "arasaac"  # « arasaac » ou « globalsymbols » (banque de secours)
+    url: str = ""  # adresse de l'image, pour les banques autres qu'ARASAAC
+    credit: str = ""  # nom de la banque d'origine (ex. « Mulberry Symbols »), pour les crédits
 
     @property
     def image_url(self) -> str:
         if self.source == "arasaac":
             return f"https://static.arasaac.org/pictograms/{self.id}/{self.id}_500.png"
-        return ""
+        return self.url
 
 
 @dataclass

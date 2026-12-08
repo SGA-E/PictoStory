@@ -1,7 +1,7 @@
-"""Prépare les histoires d'exemple de l'appli tablette, avec leurs pictogrammes ARASAAC.
+"""Prépare les histoires d'exemple de l'appli tablette, avec leurs pictogrammes.
 
-Pour chaque histoire : annotation par le pipeline (pictogrammes ARASAAC choisis,
-pronoms reliés), écriture du JSON dans mobile/assets/histoires/, puis
+Pour chaque histoire : annotation par le pipeline (pictogrammes ARASAAC, ou
+d'une banque de secours via Global Symbols quand ARASAAC n'a rien ; pronoms reliés), écriture du JSON dans mobile/assets/histoires/, puis
 téléchargement des images (pictogramme choisi et autres choix proposés à
 l'enseignant) dans mobile/assets/pictos/, pour que l'appli marche sans connexion.
 
@@ -9,7 +9,8 @@ Usage (avec internet, depuis la racine du dépôt) :
     python tools/preparer_histoires_tablette.py corpus/07_deux_garcons.txt:"Hugo et Sami au parc" ...
     python tools/preparer_histoires_tablette.py --llm qwen2.5:3b --llm-cpu corpus/...
 
-Les pictogrammes ARASAAC sont sous licence CC BY-NC-SA (voir mobile/assets/pictos/LICENCE.md).
+Les images SVG (certaines banques de secours) sont converties en PNG avec cairosvg.
+Licences des pictogrammes : voir mobile/assets/pictos/LICENCE.md.
 """
 
 from __future__ import annotations
@@ -21,13 +22,20 @@ from pathlib import Path
 import httpx
 
 from pictostory.annotate import annotate_story
-from pictostory.pictograms import ArasaacProvider
+from pictostory.pictograms import default_provider
 
 ROOT = Path(__file__).resolve().parent.parent
 STORIES = ROOT / "mobile" / "assets" / "histoires"
 PICTOS = ROOT / "mobile" / "assets" / "pictos"
 MAX_CANDIDATES = 6  # choix montrés à l'enseignant pour un mot douteux
 IMAGE_URL = "https://static.arasaac.org/pictograms/{id}/{id}_300.png"
+
+
+def asset_name(picto: dict) -> str:
+    """Nom du fichier dans l'appli : « 2269.png » pour ARASAAC, « globalsymbols_12712.png » sinon."""
+    if picto["source"] == "arasaac":
+        return f"{picto['id']}.png"
+    return f"{picto['source']}_{picto['id']}.png"
 
 
 def main() -> None:
@@ -47,9 +55,9 @@ def main() -> None:
     PICTOS.mkdir(parents=True, exist_ok=True)
     index_path = STORIES / "index.json"
     index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else []
-    provider = ArasaacProvider()
+    provider = default_provider()
     client = httpx.Client(timeout=20)
-    needed: set[int] = set()
+    needed: dict[str, dict] = {}  # nom du fichier → pictogramme
 
     for spec in args.histoires:
         path, _, title = spec.partition(":")
@@ -66,7 +74,7 @@ def main() -> None:
                 token["candidates"] = token["candidates"][:MAX_CANDIDATES]
                 for picto in [token["pictogram"], *token["candidates"]]:
                     if picto:
-                        needed.add(picto["id"])
+                        needed[asset_name(picto)] = picto
         story_id = path.stem
         (STORIES / f"{story_id}.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         index = [e for e in index if e["id"] != story_id] + [{"id": story_id, "title": data["title"]}]
@@ -74,13 +82,19 @@ def main() -> None:
 
     index_path.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    for picto_id in sorted(needed):
-        target = PICTOS / f"{picto_id}.png"
+    for name, picto in sorted(needed.items()):
+        target = PICTOS / name
         if target.exists():
             continue
-        response = client.get(IMAGE_URL.format(id=picto_id))
+        url = IMAGE_URL.format(id=picto["id"]) if picto["source"] == "arasaac" else picto["url"]
+        response = client.get(url)
         response.raise_for_status()
-        target.write_bytes(response.content)
+        content = response.content
+        if url.lower().endswith(".svg"):
+            import cairosvg
+
+            content = cairosvg.svg2png(bytestring=content, output_width=300, output_height=300)
+        target.write_bytes(content)
     print(f"{len(needed)} pictogrammes dans {PICTOS.relative_to(ROOT)}")
 
 

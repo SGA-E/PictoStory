@@ -77,4 +77,16 @@ void main() {
     expect(token.shownPictogram, isNull);
     expect(token.toValidate, isFalse);
   });
+
+  test("une image d'une autre banque a son propre fichier et sa banque", () {
+    final story = loadSample('02_tom_ballon');
+    final milieu = story.sentences.expand((s) => s.tokens).firstWhere((t) => t.text == 'milieu');
+    final picto = milieu.pictogram!;
+    expect(picto.isArasaac, isFalse);
+    expect(picto.credit, 'Mulberry Symbols');
+    expect(picto.assetPath, 'assets/pictos/globalsymbols_${picto.id}.png');
+    expect(File(picto.assetPath).existsSync(), isTrue);
+    expect(milieu.pictoNeedsCheck, isTrue);
+    expect(Pictogram(id: 7, keywords: const []).assetPath, 'assets/pictos/7.png');
+  });
 }

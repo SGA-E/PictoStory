@@ -319,6 +319,8 @@ class _PictoWord extends StatelessWidget {
                     : Opacity(opacity: doubtful ? 0.6 : 1, child: PictoImage(picto, size: 48)),
               ),
               Text(token.text, style: _wordStyle.copyWith(color: doubtful ? checkColor : null)),
+              if (picto != null && !picto.isArasaac)
+                const Text('autre banque', style: TextStyle(fontSize: 11, color: Colors.grey)),
             ],
           ),
         ),
@@ -385,9 +387,10 @@ class _PictoOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final keywords = pictogram.keywords.take(2).join(', ');
+    final bank = pictogram.isArasaac ? '' : ', banque ${pictogram.credit}';
     return Semantics(
       button: true,
-      label: '$keywords${proposed ? ', proposé' : ''}',
+      label: '$keywords$bank${proposed ? ', proposé' : ''}',
       excludeSemantics: true,
       child: InkWell(
         onTap: onPressed,
@@ -404,6 +407,8 @@ class _PictoOption extends StatelessWidget {
               PictoImage(pictogram, size: 110),
               const SizedBox(height: 4),
               Text(keywords, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+              if (!pictogram.isArasaac)
+                Text(pictogram.credit, style: const TextStyle(color: Colors.grey, fontSize: 12)),
               if (proposed) Text('proposé', style: TextStyle(color: checkColor, fontSize: 12)),
             ],
           ),

@@ -144,13 +144,58 @@ def fix_verb_lemmas(doc: Doc, nlp: Language) -> list[int]:
     """
     fixed = []
     for tok in doc:
-        if tok.pos_ != "VERB" or _is_known_verb(nlp, tok.lemma_):
+        if tok.pos_ == "VERB" and _is_known_verb(nlp, tok.lemma_):
             continue
-        lemma = _guess_verb_lemma(tok.text)
-        if lemma and _is_known_verb(nlp, lemma):
-            tok.lemma_ = lemma
-            fixed.append(tok.i)
+        # « Il flotte », « Inès le nettoie » : spaCy lit parfois un nom juste
+        # après un pronom sujet ou complément. Si la forme est celle d'un verbe
+        # connu, c'est un verbe.
+        after_pronoun = (
+            tok.pos_ == "NOUN"
+            and tok.i > 0
+            and doc[tok.i - 1].pos_ == "PRON"
+            and doc[tok.i - 1].text.lower() in VERB_PRECEDING_PRONOUNS
+        )
+        if tok.pos_ != "VERB" and not after_pronoun:
+            continue
+        looked_up = _lookup_infinitives(nlp, tok.text)
+        for lemma in looked_up + _verb_lemma_candidates(tok.text):
+            if lemma in looked_up or _is_known_verb(nlp, lemma):
+                tok.pos_ = "VERB"
+                tok.lemma_ = lemma
+                fixed.append(tok.i)
+                break
     return fixed
+
+
+# Pronoms après lesquels vient un verbe : sujets et compléments placés avant le verbe.
+VERB_PRECEDING_PRONOUNS = {
+    "il", "elle", "ils", "elles", "on", "je", "tu", "nous", "vous",
+    "le", "la", "les", "l'", "l’", "lui", "leur", "me", "te", "se", "m'", "t'", "s'", "s’", "en", "y",
+}
+
+
+def _lookup_infinitives(nlp: Language, form: str) -> list[str]:
+    """Infinitifs que la table de formes de spaCy donne pour ce mot (« nettoie » → « nettoyer »)."""
+    try:
+        table = nlp.get_pipe("lemmatizer").lookups.get_table("lemma_lookup")
+    except (KeyError, ValueError):
+        return []
+    found = table.get(form.lower())
+    if isinstance(found, str):
+        found = [found]
+    return [f for f in found or [] if f.endswith(("er", "ir", "re")) and f != form.lower()]
+
+
+def _verb_lemma_candidates(form: str) -> list[str]:
+    """Infinitifs possibles d'un verbe du 1er groupe au présent (« nettoie » → « nettoyer »)."""
+    lemma = _guess_verb_lemma(form)
+    if not lemma:
+        return []
+    candidates = [lemma]
+    for end, repl in (("oier", "oyer"), ("uier", "uyer"), ("aier", "ayer")):
+        if lemma.endswith(end):
+            candidates.insert(0, lemma[: -len(end)] + repl)
+    return candidates
 
 
 def _guess_verb_lemma(form: str) -> str:

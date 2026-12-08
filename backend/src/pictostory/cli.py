@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from .annotate import annotate_story
-from .pictograms import ArasaacProvider
+from .pictograms import ChainedProvider, default_provider
 
 
 def main() -> None:
@@ -33,7 +33,7 @@ def main() -> None:
         from .coref_llm import OllamaLLM
 
         llm = OllamaLLM(args.llm, cpu_only=args.llm_cpu)
-    story = annotate_story(text, ArasaacProvider(), known_characters=args.personnage, llm=llm)
+    story = annotate_story(text, default_provider(), known_characters=args.personnage, llm=llm)
 
     if llm is not None:
         import sys
