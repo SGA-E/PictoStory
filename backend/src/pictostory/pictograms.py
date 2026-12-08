@@ -32,6 +32,27 @@ class PictogramProvider(Protocol):
         """
         ...
 
+    # Facultatif : `search_phrase(phrase)` renvoie les pictogrammes dont un
+    # mot-clé est exactement cette expression (« avoir peur »). Voir `search_phrase`.
+
+
+def search_phrase(provider: PictogramProvider, phrase: str) -> list[Pictogram]:
+    """Pictogrammes d'une expression entière, si la banque sait en chercher."""
+    method = getattr(provider, "search_phrase", None)
+    return method(phrase) if method else []
+
+
+def _same_text(a: str, b: str) -> bool:
+    return " ".join(a.lower().replace("’", "'").split()) == " ".join(b.lower().replace("’", "'").split())
+
+
+def _keyword_rank(picto: Pictogram, word: str) -> int:
+    """Place du mot parmi les mots-clés : 0 si c'est le sens principal de l'image.
+
+    « lire » : l'image « lire » passe devant « raconter, lire, dire ».
+    """
+    return next((i for i, k in enumerate(picto.keywords) if _same_text(k, word)), len(picto.keywords))
+
 
 # Types de mots-clés d'ARASAAC : 1 nom propre, 2 nom commun, 3 verbe,
 # 4 adjectif ou adverbe, 5 contenu social, 6 divers.
@@ -86,6 +107,9 @@ class InMemoryProvider:
     def search(self, lemma: str, pos: str | None = None) -> list[Pictogram]:
         return list(self.index.get(lemma.lower(), []))
 
+    def search_phrase(self, phrase: str) -> list[Pictogram]:
+        return list(self.index.get(phrase.lower(), [])) if " " in phrase or "'" in phrase else []
+
 
 class ArasaacProvider:
     def __init__(self, lang: str = "fr", cache_dir: Path | None = None, timeout: float = 10.0):
@@ -117,13 +141,29 @@ class ArasaacProvider:
         return data
 
     def _search_one(self, lemma: str, pos: str | None) -> list[Pictogram]:
-        return [
+        pictos = [
             Pictogram(
                 id=item["_id"],
                 keywords=[k.get("keyword", "") for k in item.get("keywords", [])],
+                categories=list(item.get("categories") or []),
             )
             for item in filter_by_pos(self._fetch(lemma), lemma, pos)
         ]
+        return sorted(pictos, key=lambda p: _keyword_rank(p, lemma))
+
+    def search_phrase(self, phrase: str) -> list[Pictogram]:
+        """Pictogrammes dont un mot-clé est exactement l'expression (« avoir peur »).
+
+        Ceux où l'expression vient en premier mot-clé passent devant : pour
+        « avoir peur », « avoir peur, être effrayé » avant « peur de la guerre ».
+        """
+        found = []
+        for item in self._fetch(phrase):
+            keywords = [k.get("keyword", "") for k in item.get("keywords", [])]
+            rank = next((i for i, k in enumerate(keywords) if _same_text(k, phrase)), None)
+            if rank is not None:
+                found.append((rank, Pictogram(id=item["_id"], keywords=keywords, categories=list(item.get("categories") or []))))
+        return [p for _, p in sorted(found, key=lambda x: x[0])]
 
     def search(self, lemma: str, pos: str | None = None) -> list[Pictogram]:
         for form in [lemma, *lemma_variants(lemma, pos)]:
@@ -177,8 +217,14 @@ class GlobalSymbolsProvider:
         path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         return data
 
+    def search_phrase(self, phrase: str) -> list[Pictogram]:
+        return self._search_forms(phrase, {phrase.lower().replace("’", "'")}, None)
+
     def search(self, lemma: str, pos: str | None = None) -> list[Pictogram]:
         forms = {f.lower() for f in [lemma, *lemma_variants(lemma, pos)]}
+        return self._search_forms(lemma, forms, pos)
+
+    def _search_forms(self, lemma: str, forms: set[str], pos: str | None) -> list[Pictogram]:
         wanted_pos = GLOBAL_SYMBOLS_POS.get(pos or "")
         found: list[tuple[int, Pictogram]] = []
         seen = set()
@@ -218,6 +264,13 @@ class ChainedProvider:
     def search(self, lemma: str, pos: str | None = None) -> list[Pictogram]:
         for provider in self.providers:
             found = provider.search(lemma, pos)
+            if found:
+                return found
+        return []
+
+    def search_phrase(self, phrase: str) -> list[Pictogram]:
+        for provider in self.providers:
+            found = search_phrase(provider, phrase)
             if found:
                 return found
         return []

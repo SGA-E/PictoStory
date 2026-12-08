@@ -70,6 +70,8 @@ def main() -> None:
 
     total = correct = sure = sure_wrong = agree = agree_wrong = 0
     for gold_path in sorted(args.corpus.glob("*.json")):
+        if gold_path.name == "pictos_reference.json":
+            continue  # liste des pictogrammes attendus, voir evaluate_pictos
         text = gold_path.with_suffix(".txt").read_text(encoding="utf-8")
         gold = json.loads(gold_path.read_text(encoding="utf-8"))
         print(f"\n== {gold_path.stem}")

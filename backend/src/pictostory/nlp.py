@@ -155,9 +155,18 @@ def fix_verb_lemmas(doc: Doc, nlp: Language) -> list[int]:
             and doc[tok.i - 1].pos_ == "PRON"
             and doc[tok.i - 1].text.lower() in VERB_PRECEDING_PRONOUNS
         )
-        if tok.pos_ != "VERB" and not after_pronoun:
+        # « La maîtresse lit une histoire », « Louise plante des graines » : sans
+        # aucun verbe dans la phrase, spaCy fait du verbe un nom tête de phrase.
+        # Un nom qui a un sujet et une forme de verbe connu est alors le verbe.
+        verbless_root = (
+            tok.pos_ == "NOUN"
+            and tok.dep_ == "ROOT"
+            and any(c.dep_.startswith("nsubj") for c in tok.children)
+            and not any(t.pos_ in {"VERB", "AUX"} for t in tok.sent)
+        )
+        if tok.pos_ != "VERB" and not after_pronoun and not verbless_root:
             continue
-        looked_up = _lookup_infinitives(nlp, tok.text)
+        looked_up = _irregular_infinitives(nlp, tok.text) + _lookup_infinitives(nlp, tok.text)
         for lemma in looked_up + _verb_lemma_candidates(tok.text):
             if lemma in looked_up or _is_known_verb(nlp, lemma):
                 tok.pos_ = "VERB"
@@ -184,6 +193,15 @@ def _lookup_infinitives(nlp: Language, form: str) -> list[str]:
     if isinstance(found, str):
         found = [found]
     return [f for f in found or [] if f.endswith(("er", "ir", "re")) and f != form.lower()]
+
+
+def _irregular_infinitives(nlp: Language, form: str) -> list[str]:
+    """Infinitifs des verbes irréguliers dont c'est une forme (« lit » → « lire »)."""
+    try:
+        exceptions = nlp.get_pipe("lemmatizer").lookups.get_table("lemma_exc")["verb"]
+    except (KeyError, ValueError):
+        return []
+    return [f for f in exceptions.get(form.lower(), []) if f != form.lower()]
 
 
 def _verb_lemma_candidates(form: str) -> list[str]:
@@ -213,6 +231,15 @@ def _is_known_verb(nlp: Language, lemma: str) -> bool:
         return lemma in index["verb"]
     except (KeyError, ValueError):
         return False
+
+
+def looks_like_name(tok) -> bool:
+    """Mot à majuscule employé sans déterminant (« Nina », « Flamme »), pas « La » ni « Il »."""
+    return (
+        tok.text[:1].isupper()
+        and tok.pos_ in {"PROPN", "NOUN"}
+        and not any(c.dep_ == "det" for c in tok.children)
+    )
 
 
 def _morph(token, key: str) -> str | None:
@@ -256,6 +283,34 @@ def find_characters(
         char.number = char.number or "Sing"
         for tok in ent:
             token_to_char[tok.i] = cid
+
+    # « Nina va chez sa grand-mère », « Mamie Rose prépare », « Flamme crache du
+    # feu » : spaCy ne reconnaît pas toujours un prénom (il voit « Nina » comme
+    # un nom de chose, « Flamme » comme un nom commun). Un mot à majuscule,
+    # sujet et sans déterminant, est un nom de personnage.
+    names: dict[str, str] = {}
+    for tok in doc:
+        if tok.i in token_to_char or not looks_like_name(tok):
+            continue
+        is_subject = tok.dep_.startswith("nsubj") or (tok.dep_ == "conj" and tok.head.dep_.startswith("nsubj"))
+        if not (is_subject or tok.text in names):
+            continue
+        cid = names.get(tok.text)
+        if cid is None:
+            parts = [tok]
+            prev = doc[tok.i - 1] if tok.i > 0 else None
+            if prev is not None and prev.i not in token_to_char and looks_like_name(prev):
+                parts.insert(0, prev)  # « Mamie Rose »
+            name = " ".join(t.text for t in parts)
+            cid = _slug(name)
+            if cid not in characters:
+                # Le genre d'un mot pris comme prénom (« Flamme », le dragon) ne
+                # dit rien du personnage : on le laisse aux accords qui suivent.
+                characters[cid] = Character(id=cid, name=name, number="Sing")
+            for t in parts:
+                names[t.text] = cid
+        for t in [tok] + ([doc[tok.i - 1]] if tok.i > 0 and names.get(doc[tok.i - 1].text) == cid else []):
+            token_to_char[t.i] = cid
 
     subject_nouns = Counter(
         t.lemma_.lower() for t in doc if t.pos_ == "NOUN" and t.dep_.startswith("nsubj")

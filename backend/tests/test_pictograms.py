@@ -84,3 +84,17 @@ def test_image_d_une_autre_banque_toujours_a_verifier():
     soir = next(t for s in story.sentences for t in s.tokens if t.text == "soir")
     assert soir.pictogram.id == 8
     assert soir.to_validate
+
+
+def test_le_sens_principal_passe_devant(tmp_path):
+    import json
+
+    from pictostory.pictograms import ArasaacProvider
+
+    provider = ArasaacProvider(cache_dir=tmp_path)
+    data = [item(5973, ("raconter", 3), ("lire", 3)), item(7141, ("lire", 3))]
+    (tmp_path / "fr_lire.json").write_text(json.dumps(data), encoding="utf-8")
+    assert [p.id for p in provider.search("lire", "VERB")] == [7141, 5973]
+    data = [item(38258, ("peur de la guerre", 2), ("avoir peur", 3)), item(39668, ("avoir peur", 3))]
+    (tmp_path / "fr_avoir_peur.json").write_text(json.dumps(data), encoding="utf-8")
+    assert [p.id for p in provider.search_phrase("avoir peur")] == [39668, 38258]

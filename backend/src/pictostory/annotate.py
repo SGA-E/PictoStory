@@ -2,21 +2,27 @@
 
 from __future__ import annotations
 
+from .coref_llm import ChoiceLLM, refine_with_llm
+from .locutions import find_locutions
 from .models import Sentence, Story, Token
 from .nlp import (
     CONTENT_POS,
     KnownCharacter,
     add_known_characters,
+    find_characters,
     fix_object_pronouns,
     fix_verb_lemmas,
-    find_characters,
     load_nlp,
+    looks_like_name,
     resolve_pronouns,
     resolve_speakers,
 )
-from .coref_llm import ChoiceLLM, refine_with_llm
 from .pictograms import PictogramProvider
-from .wsd import CONFIDENCE_THRESHOLD, BaselineDisambiguator, Disambiguator
+from .wsd import (
+    CONFIDENCE_THRESHOLD,
+    BaselineDisambiguator,
+    Disambiguator,
+)
 
 
 def annotate_story(
@@ -30,7 +36,10 @@ def annotate_story(
     nlp = load_nlp(model) if model else load_nlp()
     known = [KnownCharacter.parse(k) for k in known_characters or []]
     add_known_characters(nlp, known)
-    disambiguator = disambiguator or BaselineDisambiguator()
+    if disambiguator is None:
+        # Le modèle local ne choisit pas mieux que la première image d'ARASAAC
+        # (mesure du 8 décembre 2026, evaluate_pictos) : on ne s'en sert pas ici.
+        disambiguator = BaselineDisambiguator()
 
     doc = nlp(text)
     fix_object_pronouns(doc, nlp)
@@ -39,6 +48,7 @@ def annotate_story(
     references = resolve_pronouns(doc, characters, token_to_char)
     references = resolve_speakers(doc, references)
     references, referents, status = refine_with_llm(doc, characters, token_to_char, references, llm)
+    locutions = find_locutions(doc, provider)
 
     sentences = []
     for sent in doc.sents:
@@ -57,10 +67,12 @@ def annotate_story(
                 token.reference_sure = status[tok.i].sure
                 token.reference_options = status[tok.i].options
                 token.reference_agreement = status[tok.i].rules_and_llm_agree
-            if tok.pos_ in CONTENT_POS:
-                token.candidates = provider.search(tok.lemma_, tok.pos_)
+            if tok.i in locutions.absorbed:
+                pass  # « a » dans « a peur » : l'image est sur « peur »
+            elif tok.pos_ in CONTENT_POS or tok.i in locutions.pictos:
+                token.candidates = locutions.pictos.get(tok.i) or provider.search(tok.lemma_, tok.pos_)
                 token.pictogram, token.confidence = disambiguator.choose(
-                    tok.lemma_, sent.text, token.candidates
+                    tok.lemma_, sent.text, token.candidates, word=tok.text
                 )
                 # Un pictogramme douteux n'est pas affiché tant que l'enseignant ne l'a pas validé.
                 token.to_validate = bool(token.candidates) and token.confidence < CONFIDENCE_THRESHOLD
@@ -68,6 +80,11 @@ def annotate_story(
                 # l'enseignant : le style change, il décide si elle convient.
                 if token.pictogram is not None and token.pictogram.source != "arasaac":
                     token.to_validate = True
+                # « Rose », « Flamme » le dragon, « Papa » : un nom de personnage qui
+                # est aussi un mot courant. L'image (la fleur, le feu, le papa) est
+                # parfois juste, parfois non : l'enseignant décide.
+                if tok.i in token_to_char and looks_like_name(tok):
+                    token.to_validate = bool(token.candidates)
             tokens.append(token)
         sentences.append(Sentence(text=sent.text, tokens=tokens))
 

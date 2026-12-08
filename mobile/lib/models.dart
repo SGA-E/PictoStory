@@ -11,6 +11,7 @@ class Pictogram {
     this.source = 'arasaac',
     this.url = '',
     this.credit = '',
+    this.categories = const [],
   });
 
   final int id;
@@ -24,6 +25,9 @@ class Pictogram {
 
   /// Banque d'origine (« Mulberry Symbols »...), vide pour ARASAAC.
   final String credit;
+
+  /// Thèmes ARASAAC (« animal », « sport »...), gardés tels quels.
+  final List<String> categories;
 
   bool get isArasaac => source == 'arasaac';
 
@@ -39,10 +43,11 @@ class Pictogram {
         source: json['source'] as String? ?? 'arasaac',
         url: json['url'] as String? ?? '',
         credit: json['credit'] as String? ?? '',
+        categories: List<String>.from(json['categories'] ?? const []),
       );
 
   Map<String, dynamic> toJson() =>
-      {'id': id, 'keywords': keywords, 'source': source, 'url': url, 'credit': credit};
+      {'id': id, 'keywords': keywords, 'source': source, 'url': url, 'credit': credit, 'categories': categories};
 }
 
 class Character {
