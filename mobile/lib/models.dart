@@ -1,0 +1,256 @@
+// Histoire annotée, telle que la produit le pipeline Python (Story.to_dict()).
+//
+// Les noms des champs JSON sont ceux de backend/src/pictostory/models.py.
+
+import 'words.dart';
+
+class Pictogram {
+  Pictogram({required this.id, required this.keywords, this.source = 'arasaac'});
+
+  final int id;
+  final List<String> keywords;
+  final String source;
+
+  String get imageUrl => source == 'arasaac'
+      ? 'https://static.arasaac.org/pictograms/$id/${id}_500.png'
+      : '';
+
+  factory Pictogram.fromJson(Map<String, dynamic> json) => Pictogram(
+        id: json['id'] as int,
+        keywords: List<String>.from(json['keywords'] ?? const []),
+        source: json['source'] as String? ?? 'arasaac',
+      );
+
+  Map<String, dynamic> toJson() => {'id': id, 'keywords': keywords, 'source': source};
+}
+
+class Character {
+  Character({required this.id, required this.name, this.gender, this.number, this.aliases = const []});
+
+  final String id;
+  final String name;
+  final String? gender;
+  final String? number;
+  final List<String> aliases;
+
+  factory Character.fromJson(Map<String, dynamic> json) => Character(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        gender: json['gender'] as String?,
+        number: json['number'] as String?,
+        aliases: List<String>.from(json['aliases'] ?? const []),
+      );
+
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'name': name, 'gender': gender, 'number': number, 'aliases': aliases};
+}
+
+class Token {
+  Token({
+    required this.text,
+    required this.lemma,
+    required this.pos,
+    this.pictogram,
+    this.candidates = const [],
+    this.confidence = 0,
+    this.toValidate = false,
+    this.characterId,
+    this.referent,
+    this.referenceSure,
+    this.referenceOptions = const [],
+    this.referenceAgreement = false,
+  });
+
+  final String text;
+  final String lemma;
+  final String pos;
+  final Pictogram? pictogram;
+  final List<Pictogram> candidates;
+  final double confidence;
+  final bool toValidate;
+
+  /// Personnage désigné par ce mot (nom ou pronom).
+  String? characterId;
+
+  /// Pour un pronom qui désigne une chose : le nom (« herbe »).
+  String? referent;
+
+  /// null : ce n'est pas un pronom à relier. true : sûr ou déjà vérifié.
+  /// false : l'enseignant doit vérifier.
+  bool? referenceSure;
+  final List<String> referenceOptions;
+  final bool referenceAgreement;
+
+  bool get isPronoun => referenceSure != null;
+  bool get needsCheck => referenceSure == false;
+
+  factory Token.fromJson(Map<String, dynamic> json) => Token(
+        text: json['text'] as String,
+        lemma: json['lemma'] as String? ?? '',
+        pos: json['pos'] as String? ?? '',
+        pictogram: json['pictogram'] == null
+            ? null
+            : Pictogram.fromJson(json['pictogram'] as Map<String, dynamic>),
+        candidates: [
+          for (final c in (json['candidates'] as List? ?? const []))
+            Pictogram.fromJson(c as Map<String, dynamic>)
+        ],
+        confidence: (json['confidence'] as num? ?? 0).toDouble(),
+        toValidate: json['to_validate'] as bool? ?? false,
+        characterId: json['character_id'] as String?,
+        referent: json['referent'] as String?,
+        referenceSure: json['reference_sure'] as bool?,
+        referenceOptions: List<String>.from(json['reference_options'] ?? const []),
+        referenceAgreement: json['reference_agreement'] as bool? ?? false,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'text': text,
+        'lemma': lemma,
+        'pos': pos,
+        'pictogram': pictogram?.toJson(),
+        'candidates': [for (final c in candidates) c.toJson()],
+        'confidence': confidence,
+        'to_validate': toValidate,
+        'character_id': characterId,
+        'referent': referent,
+        'reference_sure': referenceSure,
+        'reference_options': referenceOptions,
+        'reference_agreement': referenceAgreement,
+      };
+}
+
+class Sentence {
+  Sentence({required this.text, required this.tokens});
+
+  final String text;
+  final List<Token> tokens;
+
+  factory Sentence.fromJson(Map<String, dynamic> json) => Sentence(
+        text: json['text'] as String,
+        tokens: [for (final t in json['tokens'] as List) Token.fromJson(t as Map<String, dynamic>)],
+      );
+
+  Map<String, dynamic> toJson() => {'text': text, 'tokens': [for (final t in tokens) t.toJson()]};
+}
+
+/// Position d'un pronom dans l'histoire.
+class TokenRef {
+  const TokenRef(this.sentence, this.token);
+  final int sentence;
+  final int token;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TokenRef && other.sentence == sentence && other.token == token;
+
+  @override
+  int get hashCode => Object.hash(sentence, token);
+}
+
+class Story {
+  Story({required this.title, required this.sentences, required this.characters});
+
+  final String title;
+  final List<Sentence> sentences;
+  final List<Character> characters;
+
+  factory Story.fromJson(Map<String, dynamic> json, {String title = ''}) => Story(
+        title: json['title'] as String? ?? title,
+        sentences: [
+          for (final s in json['sentences'] as List) Sentence.fromJson(s as Map<String, dynamic>)
+        ],
+        characters: [
+          for (final c in json['characters'] as List) Character.fromJson(c as Map<String, dynamic>)
+        ],
+      );
+
+  Map<String, dynamic> toJson() => {
+        'title': title,
+        'sentences': [for (final s in sentences) s.toJson()],
+        'characters': [for (final c in characters) c.toJson()],
+      };
+
+  Token tokenAt(TokenRef ref) => sentences[ref.sentence].tokens[ref.token];
+
+  Character? character(String? id) {
+    for (final c in characters) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
+
+  /// Rang du personnage, pour lui donner toujours la même couleur.
+  int characterIndex(String id) => characters.indexWhere((c) => c.id == id);
+
+  Iterable<TokenRef> get pronouns sync* {
+    for (var i = 0; i < sentences.length; i++) {
+      for (var j = 0; j < sentences[i].tokens.length; j++) {
+        if (sentences[i].tokens[j].isPronoun) yield TokenRef(i, j);
+      }
+    }
+  }
+
+  /// Les phrases à afficher. Le découpage de spaCy coupe parfois une phrase en
+  /// deux (« Hugo et Sami » / « jouent au parc. ») : on recoupe ici après
+  /// chaque point, point d'exclamation ou d'interrogation.
+  List<List<TokenRef>> get readingSentences {
+    final result = <List<TokenRef>>[];
+    var current = <TokenRef>[];
+    var pending = false;
+    for (var i = 0; i < sentences.length; i++) {
+      final tokens = sentences[i].tokens;
+      for (var j = 0; j < tokens.length; j++) {
+        current.add(TokenRef(i, j));
+        final next = j + 1 < tokens.length
+            ? tokens[j + 1]
+            : (i + 1 < sentences.length && sentences[i + 1].tokens.isNotEmpty ? sentences[i + 1].tokens.first : null);
+        pending = _endsSentence(tokens[j]) || (pending && _isClosing(tokens[j]));
+        if (pending && (next == null || !_isClosing(next))) {
+          result.add(current);
+          current = [];
+          pending = false;
+        }
+      }
+    }
+    if (current.isNotEmpty) result.add(current);
+    return result;
+  }
+
+  static bool _endsSentence(Token t) =>
+      t.pos == 'PUNCT' && const {'.', '!', '?', '…', '...', '?!', '!!'}.contains(t.text);
+
+  static bool _isClosing(Token t) => t.pos == 'PUNCT' && const {'»', '"', ')', '!', '?'}.contains(t.text);
+
+  /// Texte d'une phrase affichée, pour la rappeler à l'enseignant.
+  String textOf(List<TokenRef> refs) {
+    final buffer = StringBuffer();
+    for (var k = 0; k < refs.length; k++) {
+      final tok = tokenAt(refs[k]);
+      buffer.write(tok.text);
+      if (k + 1 < refs.length && spaceAfter(tok, tokenAt(refs[k + 1]))) buffer.write(' ');
+    }
+    return buffer.toString();
+  }
+
+  List<TokenRef> get toCheck => [for (final r in pronouns) if (tokenAt(r).needsCheck) r];
+
+  /// Ce que désigne un pronom, en clair : le nom du personnage ou la chose.
+  String? referenceLabel(Token token) {
+    if (token.characterId != null) return character(token.characterId)?.name ?? token.characterId;
+    return token.referent;
+  }
+
+  /// Libellé d'un choix proposé à l'enseignant (id de personnage ou nom de chose).
+  String optionLabel(String option) => character(option)?.name ?? option;
+
+  /// L'enseignant choisit ce que désigne un pronom : un personnage, une chose,
+  /// ou rien (null). Même règle que Story.validate_reference côté Python.
+  void validateReference(TokenRef ref, String? choice) {
+    final token = tokenAt(ref);
+    final isCharacter = choice != null && character(choice) != null;
+    token.characterId = isCharacter ? choice : null;
+    token.referent = choice != null && !isCharacter ? choice : null;
+    token.referenceSure = true;
+  }
+}
