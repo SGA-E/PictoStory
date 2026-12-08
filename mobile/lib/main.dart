@@ -14,7 +14,7 @@ class PictoStoryApp extends StatelessWidget {
     return MaterialApp(
       title: 'PictoStory',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF1E88E5), useMaterial3: true),
+      theme: ThemeData(colorSchemeSeed: const Color(0xFF1E88E5), useMaterial3: true, fontFamily: 'Roboto'),
       home: HomeScreen(repository: repository),
     );
   }
