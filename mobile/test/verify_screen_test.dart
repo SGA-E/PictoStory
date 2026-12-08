@@ -19,37 +19,46 @@ void main() {
 
     final story = loadSample('07_deux_garcons');
     var saves = 0;
-    final total = story.toCheck.length;
+    final total = story.pronounsToCheck.length;
+    final pictos = story.pictosToCheck.length;
     await tester.pumpWidget(MaterialApp(
       home: VerifyScreen(story: story, onChanged: () async => saves++),
     ));
-    expect(find.textContaining('$total pronoms à vérifier'), findsOneWidget);
+    expect(find.textContaining('$total pronoms et $pictos pictogrammes'), findsOneWidget);
 
-    await tester.tap(find.text('Vérifier le suivant'));
+    // « Sami l'aide » : l' = Hugo, déjà proposé. Un appui confirme.
+    await tester.tap(find.text("l'"));
     await tester.pumpAndSettle();
     expect(find.text('Que désigne « l\' » ?'), findsOneWidget);
     expect(find.text('proposé'), findsOneWidget);
-
-    // « Sami l'aide » : l' = Hugo, déjà proposé. Un appui confirme.
     await tester.tap(find.widgetWithText(OutlinedButton, 'Hugo'));
     await tester.pumpAndSettle();
     expect(saves, 1);
-    expect(story.toCheck.length, total - 1);
+    expect(story.pronounsToCheck.length, total - 1);
     expect(story.tokenAt(const TokenRef(3, 1)).characterId, 'hugo');
 
     // « Il pleure un peu » : la règle a proposé Sami, c'est Hugo qui pleure.
-    await tester.tap(find.text('Vérifier le suivant'));
+    await tester.tap(find.text('Il'));
     await tester.pumpAndSettle();
     expect(find.text('Que désigne « Il » ?'), findsOneWidget);
     await tester.tap(find.widgetWithText(OutlinedButton, 'Hugo'));
     await tester.pumpAndSettle();
     expect(story.tokenAt(const TokenRef(4, 0)).characterId, 'hugo');
-    expect(story.toCheck.length, total - 2);
+    expect(story.pronounsToCheck.length, total - 2);
+
+    // « Vérifier le suivant » va au premier mot douteux du texte : un pictogramme.
+    await tester.tap(find.text('Vérifier le suivant'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Quel pictogramme pour'), findsOneWidget);
+    await tester.tap(find.text('Aucun pictogramme pour ce mot'));
+    await tester.pumpAndSettle();
+    expect(story.pictosToCheck.length, pictos - 1);
+    expect(saves, 3);
   });
 
   testWidgets("l'enfant ne voit pas de lien pour un pronom non vérifié", (tester) async {
     final story = loadSample('07_deux_garcons');
-    final ref = story.toCheck.first;
+    final ref = story.pronounsToCheck.first;
     final name = story.referenceLabel(story.tokenAt(ref));
     // Aller à la phrase du pronom.
     await tester.pumpWidget(MaterialApp(home: ReadScreen(story: story)));

@@ -8,6 +8,7 @@ from .nlp import (
     KnownCharacter,
     add_known_characters,
     fix_object_pronouns,
+    fix_verb_lemmas,
     find_characters,
     load_nlp,
     resolve_pronouns,
@@ -33,6 +34,7 @@ def annotate_story(
 
     doc = nlp(text)
     fix_object_pronouns(doc, nlp)
+    fix_verb_lemmas(doc, nlp)
     characters, token_to_char = find_characters(doc, known)
     references = resolve_pronouns(doc, characters, token_to_char)
     references = resolve_speakers(doc, references)
@@ -56,7 +58,7 @@ def annotate_story(
                 token.reference_options = status[tok.i].options
                 token.reference_agreement = status[tok.i].rules_and_llm_agree
             if tok.pos_ in CONTENT_POS:
-                token.candidates = provider.search(tok.lemma_)
+                token.candidates = provider.search(tok.lemma_, tok.pos_)
                 token.pictogram, token.confidence = disambiguator.choose(
                     tok.lemma_, sent.text, token.candidates
                 )

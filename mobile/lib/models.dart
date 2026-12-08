@@ -64,10 +64,11 @@ class Token {
   final String text;
   final String lemma;
   final String pos;
-  final Pictogram? pictogram;
+  Pictogram? pictogram;
   final List<Pictogram> candidates;
-  final double confidence;
-  final bool toValidate;
+  double confidence;
+  /// Le pictogramme choisi est douteux : l'enseignant doit le vérifier.
+  bool toValidate;
 
   /// Personnage désigné par ce mot (nom ou pronom).
   String? characterId;
@@ -83,6 +84,12 @@ class Token {
 
   bool get isPronoun => referenceSure != null;
   bool get needsCheck => referenceSure == false;
+
+  /// Pictogramme douteux, avec d'autres choix possibles.
+  bool get pictoNeedsCheck => toValidate && candidates.isNotEmpty;
+
+  /// Pictogramme à montrer à l'enfant : aucun tant qu'il est douteux.
+  Pictogram? get shownPictogram => toValidate ? null : pictogram;
 
   factory Token.fromJson(Map<String, dynamic> json) => Token(
         text: json['text'] as String,
@@ -233,7 +240,29 @@ class Story {
     return buffer.toString();
   }
 
-  List<TokenRef> get toCheck => [for (final r in pronouns) if (tokenAt(r).needsCheck) r];
+  List<TokenRef> get pronounsToCheck => [for (final r in pronouns) if (tokenAt(r).needsCheck) r];
+
+  /// Mots dont le pictogramme est douteux.
+  List<TokenRef> get pictosToCheck => [
+        for (final refs in readingSentences)
+          for (final r in refs)
+            if (tokenAt(r).pictoNeedsCheck) r
+      ];
+
+  /// Tout ce que l'enseignant doit vérifier, dans l'ordre du texte.
+  List<TokenRef> get toCheck => [
+        for (final refs in readingSentences)
+          for (final r in refs)
+            if (tokenAt(r).needsCheck || tokenAt(r).pictoNeedsCheck) r
+      ];
+
+  /// L'enseignant choisit le pictogramme d'un mot, ou aucun (null).
+  void validatePictogram(TokenRef ref, Pictogram? choice) {
+    final token = tokenAt(ref);
+    token.pictogram = choice;
+    token.toValidate = false;
+    token.confidence = 1;
+  }
 
   /// Ce que désigne un pronom, en clair : le nom du personnage ou la chose.
   String? referenceLabel(Token token) {

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
+import '../picto_image.dart';
 import '../theme.dart';
 import '../words.dart';
 
@@ -114,13 +115,8 @@ class _Word extends StatelessWidget {
     Widget top;
     if (character != null) {
       top = _CharacterBadge(name: character.name, color: color!);
-    } else if (token.pictogram != null && !isPunct) {
-      top = Image.network(
-        token.pictogram!.imageUrl,
-        width: _pictoSize,
-        height: _pictoSize,
-        errorBuilder: (_, _, _) => const SizedBox(width: _pictoSize, height: _pictoSize),
-      );
+    } else if (token.shownPictogram != null && !isPunct) {
+      top = PictoImage(token.shownPictogram!, size: _pictoSize);
     } else {
       top = const SizedBox(height: _pictoSize);
     }
