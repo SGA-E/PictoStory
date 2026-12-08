@@ -63,6 +63,8 @@ chaquopy {
         pip {
             install("spacy==3.8.7")
             install("pydantic<2")
+            // spaCy l'importe sans le déclarer (les versions récentes de typer s'en passent).
+            install("click")
             install("httpx")
             install("https://github.com/explosion/spacy-models/releases/download/fr_core_news_md-3.8.0/fr_core_news_md-3.8.0-py3-none-any.whl")
         }

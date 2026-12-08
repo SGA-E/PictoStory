@@ -49,13 +49,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showText(StoryEntry entry) => showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(entry.title),
-          content: SingleChildScrollView(child: Text(entry.text ?? '', style: const TextStyle(fontSize: 18))),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer'))],
-        ),
-      );
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(entry.title),
+      content: SingleChildScrollView(child: Text(entry.text ?? '', style: const TextStyle(fontSize: 18))),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer'))],
+    ),
+  );
 
   StoryEngine? get _engine => widget.engine ?? (TabletEngine.isSupported ? TabletEngine() : null);
 
@@ -67,14 +67,18 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       barrierDismissible: false,
       builder: (_) => const AlertDialog(
-        content: Row(children: [
-          CircularProgressIndicator(),
-          SizedBox(width: 20),
-          Expanded(
-            child: Text('Analyse du texte… La première fois, cela peut prendre une minute.',
-                style: TextStyle(fontSize: 18)),
-          ),
-        ]),
+        content: Row(
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(width: 20),
+            Expanded(
+              child: Text(
+                'Analyse du texte… La première fois, cela peut prendre une minute.',
+                style: TextStyle(fontSize: 18),
+              ),
+            ),
+          ],
+        ),
       ),
     );
     try {
@@ -103,33 +107,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _pendingCard(StoryEntry entry) {
     final canAnalyse = _engine != null;
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        title: Text(entry.title, style: const TextStyle(fontSize: 20)),
-        subtitle: Text(
-          canAnalyse
-              ? 'Texte relu, à analyser (pronoms, pictogrammes).'
-              : 'Texte relu. L’analyse se fait dans l’appli Android.',
-          style: const TextStyle(fontSize: 16),
-        ),
-        trailing: Wrap(
-          spacing: 8,
-          children: [
-            OutlinedButton.icon(
-              onPressed: () => _showText(entry),
-              icon: const Icon(Icons.article),
-              label: const Text('Texte'),
-            ),
-            if (canAnalyse)
-              FilledButton.icon(
-                onPressed: () => _analyseNew(entry),
-                icon: const Icon(Icons.auto_fix_high),
-                label: const Text('Analyser'),
-              ),
-          ],
-        ),
+    return _StoryCard(
+      title: entry.title,
+      subtitle: Text(
+        canAnalyse
+            ? 'Texte relu, à analyser (pronoms, pictogrammes).'
+            : 'Texte relu. L’analyse se fait dans l’appli Android.',
+        style: const TextStyle(fontSize: 16),
       ),
+      buttons: [
+        OutlinedButton.icon(
+          onPressed: () => _showText(entry),
+          icon: const Icon(Icons.article),
+          label: const Text('Texte'),
+        ),
+        if (canAnalyse)
+          FilledButton.icon(
+            onPressed: () => _analyseNew(entry),
+            icon: const Icon(Icons.auto_fix_high),
+            label: const Text('Analyser'),
+          ),
+      ],
     );
   }
 
@@ -166,10 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (ctx) => VerifyScreen(
           story: story,
           onChanged: () => widget.repository.save(entry, story),
-          onRead: () => Navigator.pushReplacement(
-            ctx,
-            MaterialPageRoute(builder: (_) => ReadScreen(story: story)),
-          ),
+          onRead: () => Navigator.pushReplacement(ctx, MaterialPageRoute(builder: (_) => ReadScreen(story: story))),
         ),
       ),
     );
@@ -200,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
           final stories = snapshot.data;
           if (stories == null) return const Center(child: CircularProgressIndicator());
           return ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             itemCount: stories.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, i) {
@@ -209,30 +204,24 @@ class _HomeScreenState extends State<HomeScreen> {
               final story = analysed;
               final remaining = story.toCheck.length;
               final label = remainingLabel(story.pronounsToCheck.length, story.pictosToCheck.length);
-              return Card(
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  title: Text(entry.title, style: const TextStyle(fontSize: 20)),
-                  subtitle: Text(
-                    remaining == 0 ? 'Prête à lire' : 'À vérifier : $label',
-                    style: TextStyle(color: remaining == 0 ? Colors.green[700] : checkColor, fontSize: 16),
-                  ),
-                  trailing: Wrap(
-                    spacing: 8,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: () => _openVerify(entry, story),
-                        icon: const Icon(Icons.fact_check),
-                        label: const Text('Vérifier'),
-                      ),
-                      FilledButton.icon(
-                        onPressed: () => _openRead(story),
-                        icon: const Icon(Icons.menu_book),
-                        label: const Text('Lire'),
-                      ),
-                    ],
-                  ),
+              return _StoryCard(
+                title: entry.title,
+                subtitle: Text(
+                  remaining == 0 ? 'Prête à lire' : 'À vérifier : $label',
+                  style: TextStyle(color: remaining == 0 ? Colors.green[700] : checkColor, fontSize: 16),
                 ),
+                buttons: [
+                  OutlinedButton.icon(
+                    onPressed: () => _openVerify(entry, story),
+                    icon: const Icon(Icons.fact_check),
+                    label: const Text('Vérifier'),
+                  ),
+                  FilledButton.icon(
+                    onPressed: () => _openRead(story),
+                    icon: const Icon(Icons.menu_book),
+                    label: const Text('Lire'),
+                  ),
+                ],
               );
             },
           );
@@ -242,6 +231,46 @@ class _HomeScreenState extends State<HomeScreen> {
         onPressed: _openImport,
         icon: const Icon(Icons.add_a_photo),
         label: const Text('Nouvelle histoire'),
+      ),
+    );
+  }
+}
+
+/// Une histoire de la liste : boutons à droite sur tablette, dessous sur téléphone.
+class _StoryCard extends StatelessWidget {
+  const _StoryCard({required this.title, required this.subtitle, required this.buttons});
+  final String title;
+  final Widget subtitle;
+  final List<Widget> buttons;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(fontSize: 20)),
+        const SizedBox(height: 4),
+        subtitle,
+      ],
+    );
+    final actions = Wrap(spacing: 8, runSpacing: 8, children: buttons);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        child: LayoutBuilder(
+          builder: (_, box) => box.maxWidth < 600
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [text, const SizedBox(height: 12), actions],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: text),
+                    const SizedBox(width: 16),
+                    actions,
+                  ],
+                ),
+        ),
       ),
     );
   }
