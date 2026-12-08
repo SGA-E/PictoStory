@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
+import '../picto_image.dart';
 import '../story_repository.dart';
 import '../theme.dart';
 import 'read_screen.dart';
-import 'verify_screen.dart';
+import 'verify_screen.dart' show VerifyScreen, remainingLabel;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.repository});
@@ -48,7 +49,20 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('PictoStory')),
+      appBar: AppBar(
+        title: const Text('PictoStory'),
+        actions: [
+          IconButton(
+            tooltip: 'Crédits',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => showAboutDialog(
+              context: context,
+              applicationName: 'PictoStory',
+              children: const [Text(arasaacCredit)],
+            ),
+          ),
+        ],
+      ),
       body: FutureBuilder(
         future: _stories,
         builder: (context, snapshot) {
@@ -62,12 +76,13 @@ class _HomeScreenState extends State<HomeScreen> {
             itemBuilder: (context, i) {
               final (entry, story) = stories[i];
               final remaining = story.toCheck.length;
+              final label = remainingLabel(story.pronounsToCheck.length, story.pictosToCheck.length);
               return Card(
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   title: Text(entry.title, style: const TextStyle(fontSize: 20)),
                   subtitle: Text(
-                    remaining == 0 ? 'Prête à lire' : '$remaining pronom${remaining > 1 ? 's' : ''} à vérifier',
+                    remaining == 0 ? 'Prête à lire' : 'À vérifier : $label',
                     style: TextStyle(color: remaining == 0 ? Colors.green[700] : checkColor, fontSize: 16),
                   ),
                   trailing: Wrap(

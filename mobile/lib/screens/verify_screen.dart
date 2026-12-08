@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
+import '../picto_image.dart';
 import '../theme.dart';
 import '../words.dart';
 
 /// Écran de l'enseignant : tous les pronoms de l'histoire sont affichés avec
-/// ce qu'ils désignent. Ceux dont l'application n'est pas sûre sont surlignés
-/// en orange ; un appui ouvre les choix, un second appui corrige.
+/// ce qu'ils désignent, et chaque mot avec son pictogramme. Ce dont
+/// l'application n'est pas sûre est surligné en orange ; un appui ouvre les
+/// choix, un second appui corrige.
 class VerifyScreen extends StatefulWidget {
   const VerifyScreen({super.key, required this.story, required this.onChanged, this.onRead});
 
@@ -52,6 +54,37 @@ class _VerifyScreenState extends State<VerifyScreen> {
     setState(() => story.validateReference(ref, picked.value));
     await widget.onChanged();
     if (!mounted) return;
+    _scrollToNext();
+  }
+
+  Future<void> _choosePicto(TokenRef ref) async {
+    final token = story.tokenAt(ref);
+    final options = [
+      if (token.pictogram != null) token.pictogram!,
+      for (final c in token.candidates)
+        if (c.id != token.pictogram?.id) c,
+    ];
+    final picked = await showModalBottomSheet<_PictoChoice>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => _PictoSheet(
+        token: token,
+        sentence: story.textOf(story.readingSentences.firstWhere((r) => r.contains(ref))),
+        options: options,
+      ),
+    );
+    if (picked == null) return;
+    setState(() => story.validatePictogram(ref, picked.value));
+    await widget.onChanged();
+    if (!mounted) return;
+    _scrollToNext();
+  }
+
+  void _check(TokenRef ref) =>
+      story.tokenAt(ref).isPronoun ? _choose(ref) : _choosePicto(ref);
+
+  void _scrollToNext() {
     final remaining = story.toCheck;
     if (remaining.isNotEmpty) _scrollTo(remaining.first);
   }
@@ -71,9 +104,9 @@ class _VerifyScreenState extends State<VerifyScreen> {
       body: Column(
         children: [
           _StatusBar(
-            remaining: toCheck.length,
-            total: story.pronouns.length,
-            onNext: toCheck.isEmpty ? null : () => _choose(toCheck.first),
+            pronouns: story.pronounsToCheck.length,
+            pictos: story.pictosToCheck.length,
+            onNext: toCheck.isEmpty ? null : () => _check(toCheck.first),
             onRead: toCheck.isEmpty ? widget.onRead : null,
           ),
           if (story.characters.isNotEmpty) _Legend(story: story),
@@ -109,16 +142,20 @@ class _VerifyScreenState extends State<VerifyScreen> {
           padding: EdgeInsets.only(
             right: k + 1 < refs.length && spaceAfter(story.tokenAt(refs[k]), story.tokenAt(refs[k + 1])) ? 6 : 0,
           ),
-          child: story.tokenAt(refs[k]).isPronoun
-              ? _PronounChip(
-                  key: _keyFor(refs[k]),
-                  story: story,
-                  token: story.tokenAt(refs[k]),
-                  onTap: () => _choose(refs[k]),
-                )
-              : _PlainWord(story: story, token: story.tokenAt(refs[k])),
+          child: _word(refs[k]),
         ),
     ];
+  }
+
+  Widget _word(TokenRef ref) {
+    final token = story.tokenAt(ref);
+    if (token.isPronoun) {
+      return _PronounChip(key: _keyFor(ref), story: story, token: token, onTap: () => _choose(ref));
+    }
+    if (token.pictogram != null || token.candidates.isNotEmpty) {
+      return _PictoWord(key: _keyFor(ref), story: story, token: token, onTap: () => _choosePicto(ref));
+    }
+    return _PlainWord(story: story, token: token);
   }
 }
 
@@ -192,15 +229,15 @@ class _PronounChip extends StatelessWidget {
 }
 
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({required this.remaining, required this.total, this.onNext, this.onRead});
-  final int remaining;
-  final int total;
+  const _StatusBar({required this.pronouns, required this.pictos, this.onNext, this.onRead});
+  final int pronouns;
+  final int pictos;
   final VoidCallback? onNext;
   final VoidCallback? onRead;
 
   @override
   Widget build(BuildContext context) {
-    final done = remaining == 0;
+    final done = pronouns + pictos == 0;
     return Container(
       width: double.infinity,
       color: done ? const Color(0xFFE8F5E9) : checkColor.withValues(alpha: 0.12),
@@ -212,9 +249,9 @@ class _StatusBar extends StatelessWidget {
           Expanded(
             child: Text(
               done
-                  ? 'Tous les pronoms sont vérifiés. Touchez un mot souligné pour le changer.'
-                  : '$remaining pronom${remaining > 1 ? 's' : ''} à vérifier sur $total. '
-                      'Touchez un mot pour choisir ce qu\'il désigne.',
+                  ? 'Tout est vérifié. Touchez un mot pour le changer.'
+                  : 'À vérifier : ${remainingLabel(pronouns, pictos)}. '
+                      'Touchez un mot surligné pour choisir.',
               style: const TextStyle(fontSize: 16),
             ),
           ),
@@ -231,6 +268,146 @@ class _StatusBar extends StatelessWidget {
               label: const Text('Lire avec l\'enfant'),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// « 2 pronoms et 5 pictogrammes ».
+String remainingLabel(int pronouns, int pictos) {
+  String plural(int n, String word) => '$n $word${n > 1 ? 's' : ''}';
+  return [
+    if (pronouns > 0) plural(pronouns, 'pronom'),
+    if (pictos > 0) plural(pictos, 'pictogramme'),
+  ].join(' et ');
+}
+
+/// Un mot avec son pictogramme. Encadré en orange si le pictogramme est douteux.
+class _PictoWord extends StatelessWidget {
+  const _PictoWord({super.key, required this.story, required this.token, required this.onTap});
+  final Story story;
+  final Token token;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final doubtful = token.pictoNeedsCheck;
+    final picto = token.pictogram;
+    return Semantics(
+      button: true,
+      label: '${token.text}${doubtful ? ', pictogramme à vérifier' : ''}',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
+          decoration: doubtful
+              ? BoxDecoration(
+                  color: checkColor.withValues(alpha: 0.12),
+                  border: Border.all(color: checkColor, width: 2),
+                  borderRadius: BorderRadius.circular(8),
+                )
+              : null,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 48,
+                height: 48,
+                child: picto == null
+                    ? const Icon(Icons.image_not_supported_outlined, color: Colors.grey)
+                    : Opacity(opacity: doubtful ? 0.6 : 1, child: PictoImage(picto, size: 48)),
+              ),
+              Text(token.text, style: _wordStyle.copyWith(color: doubtful ? checkColor : null)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PictoChoice {
+  const _PictoChoice(this.value);
+  final Pictogram? value;
+}
+
+class _PictoSheet extends StatelessWidget {
+  const _PictoSheet({required this.token, required this.sentence, required this.options});
+  final Token token;
+  final String sentence;
+  final List<Pictogram> options;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Quel pictogramme pour « ${token.text} » ?', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text(sentence, style: const TextStyle(fontSize: 16, fontStyle: FontStyle.italic)),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final p in options)
+                  _PictoOption(
+                    pictogram: p,
+                    proposed: p.id == token.pictogram?.id,
+                    onPressed: () => Navigator.pop(context, _PictoChoice(p)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+              onPressed: () => Navigator.pop(context, const _PictoChoice(null)),
+              child: const Text('Aucun pictogramme pour ce mot', style: TextStyle(fontSize: 18)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PictoOption extends StatelessWidget {
+  const _PictoOption({required this.pictogram, required this.proposed, required this.onPressed});
+  final Pictogram pictogram;
+  final bool proposed;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final keywords = pictogram.keywords.take(2).join(', ');
+    return Semantics(
+      button: true,
+      label: '$keywords${proposed ? ', proposé' : ''}',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: 132,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            border: Border.all(color: proposed ? checkColor : Colors.grey.shade400, width: proposed ? 3 : 1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            children: [
+              PictoImage(pictogram, size: 110),
+              const SizedBox(height: 4),
+              Text(keywords, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+              if (proposed) Text('proposé', style: TextStyle(color: checkColor, fontSize: 12)),
+            ],
+          ),
+        ),
       ),
     );
   }

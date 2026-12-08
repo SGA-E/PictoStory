@@ -135,6 +135,24 @@ def fix_object_pronouns(doc: Doc, nlp: Language) -> list[int]:
     return fixed
 
 
+def fix_verb_lemmas(doc: Doc, nlp: Language) -> list[int]:
+    """Corrige les lemmes de verbes que spaCy laisse tels quels (« tombe » → « tomber »).
+
+    Sans cela, on cherche le pictogramme de « tombe » (le tombeau) au lieu de
+    « tomber ». Seuls les verbes que le lemmatiseur connaît sont corrigés.
+    Renvoie les indices des mots corrigés.
+    """
+    fixed = []
+    for tok in doc:
+        if tok.pos_ != "VERB" or _is_known_verb(nlp, tok.lemma_):
+            continue
+        lemma = _guess_verb_lemma(tok.text)
+        if lemma and _is_known_verb(nlp, lemma):
+            tok.lemma_ = lemma
+            fixed.append(tok.i)
+    return fixed
+
+
 def _guess_verb_lemma(form: str) -> str:
     """Infinitif probable d'un verbe du 1er groupe au présent (« gonfle » → « gonfler »)."""
     low = form.lower()

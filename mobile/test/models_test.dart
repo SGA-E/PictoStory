@@ -14,7 +14,7 @@ void main() {
     expect(story.title, 'Hugo et Sami au parc');
     expect(story.characters.map((c) => c.name), ['Hugo', 'Sami']);
     expect(story.pronouns, isNotEmpty);
-    expect(story.toCheck, isNotEmpty);
+    expect(story.pronounsToCheck, isNotEmpty);
   });
 
   test('le JSON ressort identique', () {
@@ -25,15 +25,15 @@ void main() {
 
   test("le choix de l'enseignant : personnage, chose ou rien", () {
     final story = loadSample('07_deux_garcons');
-    final ref = story.toCheck.first;
-    final before = story.toCheck.length;
+    final ref = story.pronounsToCheck.first;
+    final before = story.pronounsToCheck.length;
 
     story.validateReference(ref, 'sami');
     var tok = story.tokenAt(ref);
     expect(tok.characterId, 'sami');
     expect(tok.referent, isNull);
     expect(tok.referenceSure, isTrue);
-    expect(story.toCheck.length, before - 1);
+    expect(story.pronounsToCheck.length, before - 1);
     expect(story.referenceLabel(tok), 'Sami');
 
     story.validateReference(ref, 'balançoire');
@@ -62,5 +62,19 @@ void main() {
       "Emma lui demande : - Je peux t'aider ?",
       'Maman lui sourit et elle lui donne une cuillère.',
     ]);
+  });
+
+  test("un pictogramme douteux n'est montré à l'enfant qu'une fois vérifié", () {
+    final story = loadSample('02_tom_ballon');
+    final ref = story.pictosToCheck.first;
+    final token = story.tokenAt(ref);
+    expect(token.shownPictogram, isNull);
+    final other = token.candidates.last;
+    story.validatePictogram(ref, other);
+    expect(token.shownPictogram?.id, other.id);
+    expect(story.pictosToCheck, isNot(contains(ref)));
+    story.validatePictogram(ref, null);
+    expect(token.shownPictogram, isNull);
+    expect(token.toValidate, isFalse);
   });
 }
