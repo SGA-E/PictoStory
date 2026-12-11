@@ -103,7 +103,8 @@ extension on _ReadScreenState {
     return ListView.separated(
       padding: const EdgeInsets.all(32),
       itemCount: all.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 28),
+      // Un espace bien plus grand entre deux phrases qu'entre deux lignes d'une même phrase.
+      separatorBuilder: (_, _) => const SizedBox(height: 56),
       itemBuilder: (context, i) => Wrap(
         spacing: 12,
         runSpacing: 16,
