@@ -33,7 +33,7 @@ class _ReadScreenState extends State<ReadScreen> {
     final last = _index == sentences.length - 1;
     final cards = wordCards(tokens);
     // Toutes les cartes d'une phrase ont la même largeur : celle du mot le plus long.
-    final cardWidth = _widestCard(story, cards, widget.allWordsInCards);
+    final cardWidth = _widestCard(context, story, cards, widget.allWordsInCards);
     return Scaffold(
       appBar: AppBar(
         title: Text(story.title),
@@ -99,7 +99,7 @@ extension on _ReadScreenState {
     final all = [
       for (final refs in sentences) wordCards([for (final r in refs) story.tokenAt(r)]),
     ];
-    final width = _widestCard(story, [for (final cards in all) ...cards], widget.allWordsInCards);
+    final width = _widestCard(context, story, [for (final cards in all) ...cards], widget.allWordsInCards);
     return ListView.separated(
       padding: const EdgeInsets.all(32),
       itemCount: all.length,
@@ -148,12 +148,20 @@ bool _hasCard(Story story, WordCard card, bool allInCards) =>
     allInCards || _characterOf(story, card) != null || card.word?.shownPictogram != null;
 
 /// Largeur commune des cartes : celle du mot en carte le plus long.
-double _widestCard(Story story, List<WordCard> cards, bool allInCards) => cards
-    .where((c) => _hasCard(story, c, allInCards))
-    .fold<double>(_minCardWidth, (w, c) => w > _cardWidthFor(c.text) ? w : _cardWidthFor(c.text));
+double _widestCard(BuildContext context, Story story, List<WordCard> cards, bool allInCards) {
+  // La taille du texte choisie dans les réglages agrandit aussi les cartes.
+  final scaler = MediaQuery.textScalerOf(context);
+  return cards
+      .where((c) => _hasCard(story, c, allInCards))
+      .fold<double>(_minCardWidth, (w, c) => w > _cardWidthFor(c.text, scaler) ? w : _cardWidthFor(c.text, scaler));
+}
 
-double _cardWidthFor(String text) {
-  final painter = TextPainter(text: TextSpan(text: text, style: _wordStyle), textDirection: TextDirection.ltr)..layout();
+double _cardWidthFor(String text, TextScaler scaler) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: _wordStyle),
+    textDirection: TextDirection.ltr,
+    textScaler: scaler,
+  )..layout();
   return painter.width + 2 * _cardPadding + 6;
 }
 
@@ -171,12 +179,13 @@ class _Word extends StatelessWidget {
     final token = card.word;
     final character = _characterOf(story, card);
     final color = character == null ? null : characterColor(story.characterIndex(character.id));
+    final scheme = Theme.of(context).colorScheme;
 
     if (!_hasCard(story, card, allInCards)) {
       // Mot sans pictogramme : texte seul, aligné sur le mot des cartes.
       return Padding(
         padding: const EdgeInsets.fromLTRB(4, 12 + _pictoSize + 8, 4, 8),
-        child: Text(card.text, maxLines: 1, style: _wordStyle.copyWith(color: Colors.black87, fontWeight: FontWeight.w400)),
+        child: Text(card.text, maxLines: 1, style: _wordStyle.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w400)),
       );
     }
 
@@ -193,9 +202,9 @@ class _Word extends StatelessWidget {
       width: width,
       padding: const EdgeInsets.fromLTRB(_cardPadding, 12, _cardPadding, 8),
       decoration: BoxDecoration(
-        color: color == null ? Colors.white : Color.alphaBlend(color.withValues(alpha: 0.10), Colors.white),
+        color: color == null ? scheme.surfaceContainerLowest : Color.alphaBlend(color.withValues(alpha: 0.15), scheme.surfaceContainerLowest),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color ?? const Color(0xFFCFD8DC), width: color == null ? 1.5 : 3),
+        border: Border.all(color: color ?? scheme.outlineVariant, width: color == null ? 1.5 : 3),
         boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 4, offset: Offset(0, 2))],
       ),
       child: Column(
@@ -207,7 +216,7 @@ class _Word extends StatelessWidget {
             card.text,
             maxLines: 1,
             style: _wordStyle.copyWith(
-              color: color ?? Colors.black87,
+              color: color ?? scheme.onSurface,
               fontWeight: color == null ? FontWeight.w400 : FontWeight.w700,
             ),
           ),

@@ -70,10 +70,24 @@ class PictoImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = pictogram.keywords.isEmpty ? 'pictogramme' : pictogram.keywords.first;
+    final image = _image();
+    // Les pictogrammes sont dessinés pour un fond blanc : en mode sombre, on
+    // les pose sur une pastille blanche pour garder leurs contours visibles.
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       image: true,
       label: label,
-      child: Image.asset(
+      child: dark
+          ? DecoratedBox(
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(size / 8)),
+              child: image,
+            )
+          : image,
+    );
+  }
+
+  Widget _image() {
+    return Image.asset(
         pictogram.assetPath,
         width: size,
         height: size,
@@ -90,7 +104,6 @@ class PictoImage extends StatelessWidget {
                     ? SizedBox(width: size, height: size)
                     : Image.file(snap.data!, width: size, height: size),
               ),
-      ),
     );
   }
 }

@@ -240,7 +240,7 @@ class _StoryListScreenState extends State<StoryListScreen> {
                 title: entry.title,
                 subtitle: Text(
                   remaining == 0 ? 'Prête à lire' : 'À vérifier : $label',
-                  style: TextStyle(color: remaining == 0 ? Colors.green[700] : checkColor, fontSize: 16),
+                  style: TextStyle(color: remaining == 0 ? Colors.green : checkColor, fontSize: 16),
                 ),
                 buttons: widget.list == StoryList.toCheck
                     ? [

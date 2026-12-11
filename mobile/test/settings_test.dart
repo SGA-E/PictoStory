@@ -10,11 +10,17 @@ void main() {
     final first = Settings(file: () async => file);
     expect(first.allWordsInCards, isFalse);
     first.allWordsInCards = true;
+    first.darkMode = true;
+    first.boldText = true;
+    first.textScaleStep = 99; // au-delà du dernier cran : on garde le plus grand
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
     final again = Settings(file: () async => file);
     await again.load();
     expect(again.allWordsInCards, isTrue);
+    expect(again.darkMode, isTrue);
+    expect(again.boldText, isTrue);
+    expect(again.textScale, Settings.textScales.last);
     await dir.delete(recursive: true);
   });
 }

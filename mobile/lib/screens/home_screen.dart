@@ -108,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icons.settings,
               color: const Color(0xFF546E7A),
               title: 'Réglages',
-              subtitle: 'Affichage de la lecture',
+              subtitle: 'Affichage et lecture',
               onTap: () => _open(SettingsScreen(settings: widget.settings)),
             ),
           ];
@@ -184,7 +184,7 @@ class _MenuTile extends StatelessWidget {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+              style: TextStyle(fontSize: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
