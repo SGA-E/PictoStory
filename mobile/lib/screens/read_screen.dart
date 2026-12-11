@@ -189,14 +189,20 @@ class _Word extends StatelessWidget {
       );
     }
 
-    Widget top;
+    Widget? top;
     if (character != null) {
       top = _CharacterBadge(name: character.name, color: color!);
     } else if (token?.shownPictogram != null) {
       top = PictoImage(token!.shownPictogram!, size: _pictoSize);
-    } else {
-      top = const SizedBox(width: _pictoSize, height: _pictoSize);
     }
+    final word = Text(
+      card.text,
+      maxLines: 1,
+      style: _wordStyle.copyWith(
+        color: color ?? scheme.onSurface,
+        fontWeight: color == null ? FontWeight.w400 : FontWeight.w700,
+      ),
+    );
 
     return Container(
       width: width,
@@ -207,21 +213,32 @@ class _Word extends StatelessWidget {
         border: Border.all(color: color ?? scheme.outlineVariant, width: color == null ? 1.5 : 3),
         boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 4, offset: Offset(0, 2))],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(height: _pictoSize, child: Align(widthFactor: 1, child: top)),
-          const SizedBox(height: 8),
-          Text(
-            card.text,
-            maxLines: 1,
-            style: _wordStyle.copyWith(
-              color: color ?? scheme.onSurface,
-              fontWeight: color == null ? FontWeight.w400 : FontWeight.w700,
+      child: top == null
+          // Carte sans pictogramme : même hauteur que les autres, mot au centre.
+          ? Stack(
+              alignment: Alignment.center,
+              children: [
+                Visibility(
+                  visible: false,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [const SizedBox(height: _pictoSize + 8), word],
+                  ),
+                ),
+                word,
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(height: _pictoSize, child: Align(widthFactor: 1, child: top)),
+                const SizedBox(height: 8),
+                word,
+              ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }
