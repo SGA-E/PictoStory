@@ -30,7 +30,7 @@ class _ReadScreenState extends State<ReadScreen> {
     final last = _index == sentences.length - 1;
     final cards = wordCards(tokens);
     // Toutes les cartes d'une phrase ont la même largeur : celle du mot le plus long.
-    final cardWidth = cards.fold<double>(_minCardWidth, (w, c) => w > _cardWidthFor(c.text) ? w : _cardWidthFor(c.text));
+    final cardWidth = _widestCard(story, cards);
     return Scaffold(
       appBar: AppBar(
         title: Text(story.title),
@@ -96,8 +96,7 @@ extension on _ReadScreenState {
     final all = [
       for (final refs in sentences) wordCards([for (final r in refs) story.tokenAt(r)]),
     ];
-    final width = [for (final cards in all) ...cards]
-        .fold<double>(_minCardWidth, (w, c) => w > _cardWidthFor(c.text) ? w : _cardWidthFor(c.text));
+    final width = _widestCard(story, [for (final cards in all) ...cards]);
     return ListView.separated(
       padding: const EdgeInsets.all(32),
       itemCount: all.length,
@@ -134,6 +133,22 @@ const _minCardWidth = 120.0;
 const _cardPadding = 12.0;
 const _wordStyle = TextStyle(fontSize: 36, height: 1.2, fontWeight: FontWeight.w700);
 
+/// Le personnage d'une carte, si l'enfant doit le voir (un pronom non vérifié
+/// n'est relié à personne).
+Character? _characterOf(Story story, WordCard card) {
+  final token = card.word;
+  return story.character(token == null || token.needsCheck ? null : token.characterId);
+}
+
+/// Seuls les mots qui ont un pictogramme (ou un personnage) sont en carte.
+bool _hasCard(Story story, WordCard card) =>
+    _characterOf(story, card) != null || card.word?.shownPictogram != null;
+
+/// Largeur commune des cartes : celle du mot en carte le plus long.
+double _widestCard(Story story, List<WordCard> cards) => cards
+    .where((c) => _hasCard(story, c))
+    .fold<double>(_minCardWidth, (w, c) => w > _cardWidthFor(c.text) ? w : _cardWidthFor(c.text));
+
 double _cardWidthFor(String text) {
   final painter = TextPainter(text: TextSpan(text: text, style: _wordStyle), textDirection: TextDirection.ltr)..layout();
   return painter.width + 2 * _cardPadding + 6;
@@ -150,18 +165,22 @@ class _Word extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final token = card.word;
-    // Un pronom non vérifié n'est relié à rien pour l'enfant.
-    final id = token == null || token.needsCheck ? null : token.characterId;
-    final character = story.character(id);
+    final character = _characterOf(story, card);
     final color = character == null ? null : characterColor(story.characterIndex(character.id));
+
+    if (!_hasCard(story, card)) {
+      // Mot sans pictogramme : texte seul, aligné sur le mot des cartes.
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(4, 12 + _pictoSize + 8, 4, 8),
+        child: Text(card.text, maxLines: 1, style: _wordStyle.copyWith(color: Colors.black87, fontWeight: FontWeight.w400)),
+      );
+    }
 
     Widget top;
     if (character != null) {
       top = _CharacterBadge(name: character.name, color: color!);
-    } else if (token?.shownPictogram != null) {
-      top = PictoImage(token!.shownPictogram!, size: _pictoSize);
     } else {
-      top = const SizedBox(width: _pictoSize, height: _pictoSize);
+      top = PictoImage(token!.shownPictogram!, size: _pictoSize);
     }
 
     return Container(
