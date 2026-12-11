@@ -24,9 +24,9 @@ enum StoryList {
   final String title;
 
   bool contains(Story? story) => switch (this) {
-        StoryList.toCheck => story == null || story.toCheck.isNotEmpty,
-        StoryList.ready => story != null && story.toCheck.isEmpty,
-      };
+    StoryList.toCheck => story == null || story.toCheck.isNotEmpty,
+    StoryList.ready => story != null && story.toCheck.isEmpty,
+  };
 }
 
 class StoryListScreen extends StatefulWidget {
@@ -165,7 +165,12 @@ class _StoryListScreenState extends State<StoryListScreen> {
   void _refresh() => setState(() => _stories = _load());
 
   Future<void> _openRead(Story story) async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => ReadScreen(story: story, allWordsInCards: widget.settings.allWordsInCards)));
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReadScreen(story: story, allWordsInCards: widget.settings.allWordsInCards),
+      ),
+    );
   }
 
   Future<void> _openVerify(StoryEntry entry, Story story) async {
@@ -195,7 +200,12 @@ class _StoryListScreenState extends State<StoryListScreen> {
         builder: (ctx) => VerifyScreen(
           story: story,
           onChanged: () => widget.repository.save(entry, story),
-          onRead: () => Navigator.pushReplacement(ctx, MaterialPageRoute(builder: (_) => ReadScreen(story: story, allWordsInCards: widget.settings.allWordsInCards))),
+          onRead: () => Navigator.pushReplacement(
+            ctx,
+            MaterialPageRoute(
+              builder: (_) => ReadScreen(story: story, allWordsInCards: widget.settings.allWordsInCards),
+            ),
+          ),
         ),
       ),
     );
@@ -239,7 +249,7 @@ class _StoryListScreenState extends State<StoryListScreen> {
               return _StoryCard(
                 title: entry.title,
                 subtitle: Text(
-                  remaining == 0 ? 'Prête à lire' : 'À vérifier : $label',
+                  remaining == 0 ? 'Prête : touchez l’histoire pour la lire' : 'À vérifier : $label',
                   style: TextStyle(color: remaining == 0 ? Colors.green : checkColor, fontSize: 16),
                 ),
                 buttons: widget.list == StoryList.toCheck
@@ -256,12 +266,9 @@ class _StoryListScreenState extends State<StoryListScreen> {
                           icon: const Icon(Icons.edit),
                           label: const Text('Modifier'),
                         ),
-                        FilledButton.icon(
-                          onPressed: () => _openRead(story),
-                          icon: const Icon(Icons.menu_book),
-                          label: const Text('Lire'),
-                        ),
                       ],
+                // Histoire prête : toucher la carte ouvre la lecture.
+                onTap: widget.list == StoryList.ready ? () => _openRead(story) : null,
               );
             },
           );
@@ -270,20 +277,23 @@ class _StoryListScreenState extends State<StoryListScreen> {
       floatingActionButton: widget.list != StoryList.toCheck
           ? null
           : FloatingActionButton.extended(
-        onPressed: _openImport,
-        icon: const Icon(Icons.add_a_photo),
-        label: const Text('Nouvelle histoire'),
-      ),
+              onPressed: _openImport,
+              icon: const Icon(Icons.add_a_photo),
+              label: const Text('Nouvelle histoire'),
+            ),
     );
   }
 }
 
 /// Une histoire de la liste : boutons à droite sur tablette, dessous sur téléphone.
 class _StoryCard extends StatelessWidget {
-  const _StoryCard({required this.title, required this.subtitle, required this.buttons});
+  const _StoryCard({required this.title, required this.subtitle, required this.buttons, this.onTap});
   final String title;
   final Widget subtitle;
   final List<Widget> buttons;
+
+  /// Toute la carte est un grand bouton (lecture), sous les boutons de droite.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -297,21 +307,25 @@ class _StoryCard extends StatelessWidget {
     );
     final actions = Wrap(spacing: 8, runSpacing: 8, children: buttons);
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: LayoutBuilder(
-          builder: (_, box) => box.maxWidth < 600
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [text, const SizedBox(height: 12), actions],
-                )
-              : Row(
-                  children: [
-                    Expanded(child: text),
-                    const SizedBox(width: 16),
-                    actions,
-                  ],
-                ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: LayoutBuilder(
+            builder: (_, box) => box.maxWidth < 600
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [text, const SizedBox(height: 12), actions],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: text),
+                      const SizedBox(width: 16),
+                      actions,
+                    ],
+                  ),
+          ),
         ),
       ),
     );
