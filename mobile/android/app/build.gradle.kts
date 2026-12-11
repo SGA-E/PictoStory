@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("com.chaquo.python")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -27,6 +28,10 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // spaCy n'existe pour Android qu'en 64 bits (tablettes) et x86_64 (émulateur).
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
     }
 
     buildTypes {
@@ -47,4 +52,26 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Le moteur d'analyse (backend/src/pictostory) tourne sur la tablette avec
+// Python 3.10 : c'est la version pour laquelle spaCy existe sur Android.
+// Pour compiler, il faut Python 3.10 sur l'ordinateur (« python3.10 » ou « py -3.10 »).
+chaquopy {
+    defaultConfig {
+        version = "3.10"
+        pip {
+            install("spacy==3.8.7")
+            install("pydantic<2")
+            // spaCy l'importe sans le déclarer (les versions récentes de typer s'en passent).
+            install("click")
+            install("httpx")
+            install("https://github.com/explosion/spacy-models/releases/download/fr_core_news_md-3.8.0/fr_core_news_md-3.8.0-py3-none-any.whl")
+        }
+    }
+    sourceSets {
+        getByName("main") {
+            srcDir("../../../backend/src")
+        }
+    }
 }

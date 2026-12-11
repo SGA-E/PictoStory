@@ -7,7 +7,9 @@ Deux écrans pour chaque histoire :
 
 Les histoires d'exemple (`assets/histoires/`) viennent du corpus public (`corpus/`), annotées par le pipeline Python sans LLM avec `tools/preparer_histoires_tablette.py`, qui télécharge aussi leurs pictogrammes dans `assets/pictos/` (licence CC BY-NC-SA, voir `assets/pictos/LICENCE.md`). Elles ont le format de `Story.to_dict()` (voir `backend/src/pictostory/models.py`), avec en plus un champ `title`.
 
-Pas encore fait : lancer le pipeline sur la tablette (OCR, spaCy, modèle de langue) et importer une photo d'histoire. Le choix du pictogramme se fait encore sans IA (le premier proposé par ARASAAC). Quand ARASAAC n'a rien, une image d'une autre banque libre (via Global Symbols) est proposée, toujours « à vérifier » et marquée « autre banque ».
+**Nouvelle histoire** : l'enseignant prend les pages en photo ; l'appli lit le texte sans connexion (ML Kit), l'enseignant le relit et le corrige. Puis **Analyser** : le moteur Python du dossier `backend/` tourne dans l'appli (Chaquopy, Python 3.10, spaCy), sans connexion pour ARASAAC grâce à l'index `backend/src/pictostory/data/arasaac_fr.json.gz` (refait avec `tools/construire_index_arasaac.py`). Vient ensuite l'écran **Personnages** ; avec la liste de l'enseignant, l'analyse est refaite. Les images sont téléchargées une fois, puis gardées sur la tablette.
+
+Pas encore fait : le modèle de langue (qwen2.5:3b) sur la tablette ; l'analyse y tourne avec les règles seules, comme pour les histoires d'exemple.
 
 ## Lancer
 
@@ -15,5 +17,8 @@ Pas encore fait : lancer le pipeline sur la tablette (OCR, spaCy, modèle de lan
 flutter pub get
 flutter test
 flutter run            # tablette Android branchée en USB, ou émulateur
-flutter run -d chrome  # aperçu dans le navigateur (rien n'y est enregistré)
+flutter run -d chrome  # aperçu dans le navigateur (rien n'y est enregistré, pas de photo ni d'analyse)
+flutter build apk --release --target-platform android-arm64   # appli à installer (≈ 195 Mo)
 ```
+
+Pour compiler l'appli Android, il faut Python 3.10 sur l'ordinateur (`python3.10`, ou `py -3.10` sous Windows) : Chaquopy s'en sert pour préparer le moteur.

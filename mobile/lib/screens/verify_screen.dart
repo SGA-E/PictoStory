@@ -258,7 +258,7 @@ class _StatusBar extends StatelessWidget {
     final done = pronouns + pictos == 0;
     return Container(
       width: double.infinity,
-      color: done ? const Color(0xFFE8F5E9) : checkColor.withValues(alpha: 0.12),
+      color: done ? Colors.green.withValues(alpha: 0.15) : checkColor.withValues(alpha: 0.12),
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       child: Row(
         children: [

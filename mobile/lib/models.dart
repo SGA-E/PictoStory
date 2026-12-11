@@ -73,6 +73,12 @@ class Character {
 
   Map<String, dynamic> toJson() =>
       {'id': id, 'name': name, 'gender': gender, 'number': number, 'aliases': aliases};
+
+  /// Le personnage tel que le moteur le comprend : « Flamme (il): dragon ».
+  String get spec {
+    final pronoun = switch (gender) { 'Masc' => ' (il)', 'Fem' => ' (elle)', _ => '' };
+    return '$name$pronoun${aliases.isEmpty ? '' : ': ${aliases.join(', ')}'}';
+  }
 }
 
 class Token {
@@ -240,6 +246,9 @@ class Story {
         'characters': [for (final c in characters) c.toJson()],
         if (charactersConfirmed) 'characters_confirmed': true,
       };
+
+  /// Le texte de l'histoire, pour l'analyser à nouveau.
+  String get sourceText => sentences.map((s) => s.text.trim()).where((t) => t.isNotEmpty).join(' ');
 
   Token tokenAt(TokenRef ref) => sentences[ref.sentence].tokens[ref.token];
 

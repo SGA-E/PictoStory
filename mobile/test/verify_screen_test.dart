@@ -77,4 +77,28 @@ void main() {
     }
     expect(find.text(name).evaluate().length, badges + 1);
   });
+
+  testWidgets('lecture en mode sombre, gras et très grand texte : rien ne déborde', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final story = loadSample('12_loup_agneau');
+    for (final allInCards in [false, true]) {
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(brightness: Brightness.dark),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.75), boldText: true),
+          child: child!,
+        ),
+        home: ReadScreen(story: story, allWordsInCards: allInCards, key: UniqueKey()),
+      ));
+      for (var i = 0; i < story.readingSentences.length - 1; i++) {
+        await tester.tap(find.text('Après'));
+        await tester.pump();
+      }
+      await tester.tap(find.text('Texte entier'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    }
+  });
 }
