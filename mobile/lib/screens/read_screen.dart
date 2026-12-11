@@ -19,6 +19,7 @@ class ReadScreen extends StatefulWidget {
 
 class _ReadScreenState extends State<ReadScreen> {
   int _index = 0;
+  bool _whole = false;
 
   Story get story => widget.story;
 
@@ -31,9 +32,21 @@ class _ReadScreenState extends State<ReadScreen> {
     // Toutes les cartes d'une phrase ont la même largeur : celle du mot le plus long.
     final cardWidth = cards.fold<double>(_minCardWidth, (w, c) => w > _cardWidthFor(c.text) ? w : _cardWidthFor(c.text));
     return Scaffold(
-      appBar: AppBar(title: Text(story.title)),
+      appBar: AppBar(
+        title: Text(story.title),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: TextButton.icon(
+              onPressed: () => setState(() => _whole = !_whole),
+              icon: Icon(_whole ? Icons.view_carousel : Icons.article),
+              label: Text(_whole ? 'Phrase par phrase' : 'Texte entier'),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
-        child: Column(
+        child: _whole ? _wholeText(sentences) : Column(
           children: [
             LinearProgressIndicator(value: (_index + 1) / sentences.length),
             Expanded(
@@ -71,6 +84,28 @@ class _ReadScreenState extends State<ReadScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+extension on _ReadScreenState {
+  /// Tout le texte d'un coup : une rangée de cartes par phrase, toutes de la
+  /// même largeur (celle du mot le plus long de l'histoire).
+  Widget _wholeText(List<List<TokenRef>> sentences) {
+    final all = [
+      for (final refs in sentences) wordCards([for (final r in refs) story.tokenAt(r)]),
+    ];
+    final width = [for (final cards in all) ...cards]
+        .fold<double>(_minCardWidth, (w, c) => w > _cardWidthFor(c.text) ? w : _cardWidthFor(c.text));
+    return ListView.separated(
+      padding: const EdgeInsets.all(32),
+      itemCount: all.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 28),
+      itemBuilder: (context, i) => Wrap(
+        spacing: 12,
+        runSpacing: 16,
+        children: [for (final card in all[i]) _Word(story: story, card: card, width: width)],
       ),
     );
   }
