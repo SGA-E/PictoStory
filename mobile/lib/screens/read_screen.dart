@@ -10,8 +10,11 @@ import '../words.dart';
 /// par un pronom. Un pronom que l'enseignant n'a pas encore vérifié n'est relié
 /// à personne : mieux vaut rien qu'une erreur.
 class ReadScreen extends StatefulWidget {
-  const ReadScreen({super.key, required this.story});
+  const ReadScreen({super.key, required this.story, this.allWordsInCards = false});
   final Story story;
+
+  /// Réglage : tous les mots en cartes, ou seulement ceux qui ont un pictogramme.
+  final bool allWordsInCards;
 
   @override
   State<ReadScreen> createState() => _ReadScreenState();
@@ -30,7 +33,7 @@ class _ReadScreenState extends State<ReadScreen> {
     final last = _index == sentences.length - 1;
     final cards = wordCards(tokens);
     // Toutes les cartes d'une phrase ont la même largeur : celle du mot le plus long.
-    final cardWidth = _widestCard(story, cards);
+    final cardWidth = _widestCard(story, cards, widget.allWordsInCards);
     return Scaffold(
       appBar: AppBar(
         title: Text(story.title),
@@ -58,7 +61,7 @@ class _ReadScreenState extends State<ReadScreen> {
                     spacing: 12,
                     runSpacing: 16,
                     children: [
-                      for (final card in cards) _Word(story: story, card: card, width: cardWidth),
+                      for (final card in cards) _Word(story: story, card: card, width: cardWidth, allInCards: widget.allWordsInCards),
                     ],
                   ),
                 ),
@@ -96,7 +99,7 @@ extension on _ReadScreenState {
     final all = [
       for (final refs in sentences) wordCards([for (final r in refs) story.tokenAt(r)]),
     ];
-    final width = _widestCard(story, [for (final cards in all) ...cards]);
+    final width = _widestCard(story, [for (final cards in all) ...cards], widget.allWordsInCards);
     return ListView.separated(
       padding: const EdgeInsets.all(32),
       itemCount: all.length,
@@ -104,7 +107,7 @@ extension on _ReadScreenState {
       itemBuilder: (context, i) => Wrap(
         spacing: 12,
         runSpacing: 16,
-        children: [for (final card in all[i]) _Word(story: story, card: card, width: width)],
+        children: [for (final card in all[i]) _Word(story: story, card: card, width: width, allInCards: widget.allWordsInCards)],
       ),
     );
   }
@@ -141,12 +144,12 @@ Character? _characterOf(Story story, WordCard card) {
 }
 
 /// Seuls les mots qui ont un pictogramme (ou un personnage) sont en carte.
-bool _hasCard(Story story, WordCard card) =>
-    _characterOf(story, card) != null || card.word?.shownPictogram != null;
+bool _hasCard(Story story, WordCard card, bool allInCards) =>
+    allInCards || _characterOf(story, card) != null || card.word?.shownPictogram != null;
 
 /// Largeur commune des cartes : celle du mot en carte le plus long.
-double _widestCard(Story story, List<WordCard> cards) => cards
-    .where((c) => _hasCard(story, c))
+double _widestCard(Story story, List<WordCard> cards, bool allInCards) => cards
+    .where((c) => _hasCard(story, c, allInCards))
     .fold<double>(_minCardWidth, (w, c) => w > _cardWidthFor(c.text) ? w : _cardWidthFor(c.text));
 
 double _cardWidthFor(String text) {
@@ -157,10 +160,11 @@ double _cardWidthFor(String text) {
 /// Chaque mot dans une carte de même hauteur : pictogramme (ou espace vide)
 /// en haut, mot en bas. La ponctuation va dans la carte du mot voisin.
 class _Word extends StatelessWidget {
-  const _Word({required this.story, required this.card, required this.width});
+  const _Word({required this.story, required this.card, required this.width, required this.allInCards});
   final Story story;
   final WordCard card;
   final double width;
+  final bool allInCards;
 
   @override
   Widget build(BuildContext context) {
@@ -168,7 +172,7 @@ class _Word extends StatelessWidget {
     final character = _characterOf(story, card);
     final color = character == null ? null : characterColor(story.characterIndex(character.id));
 
-    if (!_hasCard(story, card)) {
+    if (!_hasCard(story, card, allInCards)) {
       // Mot sans pictogramme : texte seul, aligné sur le mot des cartes.
       return Padding(
         padding: const EdgeInsets.fromLTRB(4, 12 + _pictoSize + 8, 4, 8),
@@ -179,8 +183,10 @@ class _Word extends StatelessWidget {
     Widget top;
     if (character != null) {
       top = _CharacterBadge(name: character.name, color: color!);
-    } else {
+    } else if (token?.shownPictogram != null) {
       top = PictoImage(token!.shownPictogram!, size: _pictoSize);
+    } else {
+      top = const SizedBox(width: _pictoSize, height: _pictoSize);
     }
 
     return Container(

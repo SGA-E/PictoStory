@@ -1,24 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../engine.dart';
-import '../models.dart';
 import '../ocr.dart';
 import '../picto_image.dart';
+import '../settings.dart';
 import '../story_repository.dart';
 import '../theme.dart';
-import 'characters_screen.dart';
-import 'import_screen.dart';
-import 'read_screen.dart';
-import 'verify_screen.dart' show VerifyScreen, remainingLabel;
+import 'import_screen.dart' show PhotoSource;
+import 'settings_screen.dart';
+import 'story_list_screen.dart';
 
+/// Accueil : trois grandes tuiles vers les textes à vérifier, les textes
+/// prêts pour la lecture et les réglages.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.repository, this.reader, this.photos, this.engine});
+  const HomeScreen({
+    super.key,
+    required this.repository,
+    required this.settings,
+    this.reader,
+    this.photos,
+    this.engine,
+  });
   final StoryRepository repository;
-
-  /// Moteur d'analyse ; par défaut celui de l'appli Android, absent ailleurs.
+  final Settings settings;
   final StoryEngine? engine;
-
-  /// Lecture des photos et appareil photo, remplaçables dans les tests.
   final TextReader? reader;
   final PhotoSource? photos;
 
@@ -27,149 +32,41 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late Future<List<(StoryEntry, Story?)>> _stories = _load();
+  late Future<Map<StoryList, int>> _counts = _count();
 
-  Future<List<(StoryEntry, Story?)>> _load() async {
-    final entries = await widget.repository.list();
-    return [for (final e in entries) (e, e.pending ? null : await widget.repository.load(e))];
+  Future<Map<StoryList, int>> _count() async {
+    final counts = {for (final l in StoryList.values) l: 0};
+    for (final e in await widget.repository.list()) {
+      final story = e.pending ? null : await widget.repository.load(e);
+      for (final l in StoryList.values) {
+        if (l.contains(story)) counts[l] = counts[l]! + 1;
+      }
+    }
+    return counts;
   }
 
-  Future<void> _openImport() async {
-    final added = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ImportScreen(
-          reader: widget.reader ?? MlKitTextReader(),
-          photos: widget.photos ?? ImagePickerSource(),
-          onSave: widget.repository.addText,
-        ),
-      ),
-    );
-    if (added == true) _refresh();
+  Future<void> _open(Widget screen) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    if (mounted) setState(() => _counts = _count());
   }
 
-  void _showText(StoryEntry entry) => showDialog<void>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(entry.title),
-      content: SingleChildScrollView(child: Text(entry.text ?? '', style: const TextStyle(fontSize: 18))),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer'))],
+  void _openList(StoryList list) => _open(
+    StoryListScreen(
+      list: list,
+      repository: widget.repository,
+      settings: widget.settings,
+      engine: widget.engine,
+      reader: widget.reader,
+      photos: widget.photos,
     ),
   );
 
-  StoryEngine? get _engine => widget.engine ?? (TabletEngine.isSupported ? TabletEngine() : null);
-
-  /// Analyse un texte en montrant une attente ; null si l'analyse a échoué.
-  Future<Story?> _analyse(String text, List<String> characters, String title) async {
-    final engine = _engine;
-    if (engine == null) return null;
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const AlertDialog(
-        content: Row(
-          children: [
-            CircularProgressIndicator(),
-            SizedBox(width: 20),
-            Expanded(
-              child: Text(
-                'Analyse du texte… La première fois, cela peut prendre une minute.',
-                style: TextStyle(fontSize: 18),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    try {
-      final story = await engine.analyse(text, characters, title: title);
-      // Les images se téléchargent pendant que l'enseignant vérifie.
-      PictoCache.instance.prefetch(story).ignore();
-      return story;
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('L’analyse a échoué : $e')));
-      }
-      return null;
-    } finally {
-      if (mounted) Navigator.of(context, rootNavigator: true).pop();
-    }
-  }
-
-  /// Première analyse d'une histoire ajoutée par photo, puis la vérification
-  /// (qui commence par la liste des personnages).
-  Future<void> _analyseNew(StoryEntry entry) async {
-    final story = await _analyse(entry.text!, const [], entry.title);
-    if (story == null || !mounted) return;
-    await widget.repository.save(entry, story);
-    await _openVerify(entry, story);
-  }
-
-  Widget _pendingCard(StoryEntry entry) {
-    final canAnalyse = _engine != null;
-    return _StoryCard(
-      title: entry.title,
-      subtitle: Text(
-        canAnalyse
-            ? 'Texte relu, à analyser (pronoms, pictogrammes).'
-            : 'Texte relu. L’analyse se fait dans l’appli Android.',
-        style: const TextStyle(fontSize: 16),
-      ),
-      buttons: [
-        OutlinedButton.icon(
-          onPressed: () => _showText(entry),
-          icon: const Icon(Icons.article),
-          label: const Text('Texte'),
-        ),
-        if (canAnalyse)
-          FilledButton.icon(
-            onPressed: () => _analyseNew(entry),
-            icon: const Icon(Icons.auto_fix_high),
-            label: const Text('Analyser'),
-          ),
-      ],
-    );
-  }
-
-  void _refresh() => setState(() => _stories = _load());
-
-  Future<void> _openRead(Story story) async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => ReadScreen(story: story)));
-  }
-
-  Future<void> _openVerify(StoryEntry entry, Story story) async {
-    // D'abord la liste des personnages, une fois par histoire.
-    if (!story.charactersConfirmed) {
-      final done = await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => CharactersScreen(story: story, onSaved: () => widget.repository.save(entry, story)),
-        ),
-      );
-      if (done != true || !mounted) return _refresh();
-      // Avec la liste de l'enseignant (« Flamme (il): dragon »), le moteur
-      // relie mieux les pronoms : on refait l'analyse.
-      final again = await _analyse(story.sourceText, [for (final c in story.characters) c.spec], story.title);
-      if (!mounted) return;
-      if (again != null) {
-        again.charactersConfirmed = true;
-        await widget.repository.save(entry, again);
-        story = again;
-      }
-      if (!mounted) return;
-    }
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (ctx) => VerifyScreen(
-          story: story,
-          onChanged: () => widget.repository.save(entry, story),
-          onRead: () => Navigator.pushReplacement(ctx, MaterialPageRoute(builder: (_) => ReadScreen(story: story))),
-        ),
-      ),
-    );
-    _refresh();
-  }
+  String _countLabel(int? n) => switch (n) {
+    null => '',
+    0 => 'Aucun texte',
+    1 => '1 texte',
+    _ => '$n textes',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -189,89 +86,109 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: FutureBuilder(
-        future: _stories,
+        future: _counts,
         builder: (context, snapshot) {
-          if (snapshot.hasError) return Center(child: Text('Erreur : ${snapshot.error}'));
-          final stories = snapshot.data;
-          if (stories == null) return const Center(child: CircularProgressIndicator());
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-            itemCount: stories.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, i) {
-              final (entry, analysed) = stories[i];
-              if (analysed == null) return _pendingCard(entry);
-              final story = analysed;
-              final remaining = story.toCheck.length;
-              final label = remainingLabel(story.pronounsToCheck.length, story.pictosToCheck.length);
-              return _StoryCard(
-                title: entry.title,
-                subtitle: Text(
-                  remaining == 0 ? 'Prête à lire' : 'À vérifier : $label',
-                  style: TextStyle(color: remaining == 0 ? Colors.green[700] : checkColor, fontSize: 16),
-                ),
-                buttons: [
-                  OutlinedButton.icon(
-                    onPressed: () => _openVerify(entry, story),
-                    icon: const Icon(Icons.fact_check),
-                    label: const Text('Vérifier'),
-                  ),
-                  FilledButton.icon(
-                    onPressed: () => _openRead(story),
-                    icon: const Icon(Icons.menu_book),
-                    label: const Text('Lire'),
-                  ),
-                ],
-              );
-            },
+          final counts = snapshot.data;
+          final tiles = [
+            _MenuTile(
+              icon: Icons.fact_check,
+              color: checkColor,
+              title: StoryList.toCheck.title,
+              subtitle: _countLabel(counts?[StoryList.toCheck]),
+              onTap: () => _openList(StoryList.toCheck),
+            ),
+            _MenuTile(
+              icon: Icons.menu_book,
+              color: const Color(0xFF43A047),
+              title: StoryList.ready.title,
+              subtitle: _countLabel(counts?[StoryList.ready]),
+              onTap: () => _openList(StoryList.ready),
+            ),
+            _MenuTile(
+              icon: Icons.settings,
+              color: const Color(0xFF546E7A),
+              title: 'Réglages',
+              subtitle: 'Affichage de la lecture',
+              onTap: () => _open(SettingsScreen(settings: widget.settings)),
+            ),
+          ];
+          return LayoutBuilder(
+            builder: (context, box) => Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: box.maxWidth >= 720
+                    ? Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (final t in tiles)
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: SizedBox(width: 260, height: 260, child: t),
+                            ),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          for (final t in tiles)
+                            Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: SizedBox(height: 160, width: 420, child: t),
+                            ),
+                        ],
+                      ),
+              ),
+            ),
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openImport,
-        icon: const Icon(Icons.add_a_photo),
-        label: const Text('Nouvelle histoire'),
       ),
     );
   }
 }
 
-/// Une histoire de la liste : boutons à droite sur tablette, dessous sur téléphone.
-class _StoryCard extends StatelessWidget {
-  const _StoryCard({required this.title, required this.subtitle, required this.buttons});
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+  final IconData icon;
+  final Color color;
   final String title;
-  final Widget subtitle;
-  final List<Widget> buttons;
+  final String subtitle;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final text = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: const TextStyle(fontSize: 20)),
-        const SizedBox(height: 4),
-        subtitle,
-      ],
-    );
-    final actions = Wrap(spacing: 8, runSpacing: 8, children: buttons);
-    return Card(
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: LayoutBuilder(
-          builder: (_, box) => box.maxWidth < 600
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [text, const SizedBox(height: 12), actions],
-                )
-              : Row(
-                  children: [
-                    Expanded(child: text),
-                    const SizedBox(width: 16),
-                    actions,
-                  ],
-                ),
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircleAvatar(
+              radius: 36,
+              backgroundColor: color.withValues(alpha: 0.15),
+              child: Icon(icon, size: 40, color: color),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pictostory/engine.dart';
 import 'package:pictostory/models.dart';
 import 'package:pictostory/screens/home_screen.dart';
+import 'package:pictostory/settings.dart';
 import 'package:pictostory/screens/verify_screen.dart';
 import 'package:pictostory/story_repository.dart';
 
@@ -46,7 +47,13 @@ void main() {
     final engine = FakeEngine();
     await tester.runAsync(() => repo.addText('Le poisson', 'Inès a un poisson rouge.'));
 
-    await tester.pumpWidget(MaterialApp(home: HomeScreen(repository: repo, engine: engine)));
+    await tester.pumpWidget(MaterialApp(home: HomeScreen(repository: repo, engine: engine, settings: Settings(file: () async => null))));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pumpAndSettle();
+
+    // Accueil : le texte ajouté est dans « Textes à vérifier ».
+    expect(find.text('1 texte'), findsOneWidget);
+    await tester.tap(find.text('Textes à vérifier'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pumpAndSettle();
 
