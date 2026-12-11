@@ -27,6 +27,9 @@ class _ReadScreenState extends State<ReadScreen> {
     final sentences = story.readingSentences;
     final tokens = [for (final r in sentences[_index]) story.tokenAt(r)];
     final last = _index == sentences.length - 1;
+    final cards = wordCards(tokens);
+    // Toutes les cartes d'une phrase ont la même largeur : celle du mot le plus long.
+    final cardWidth = cards.fold<double>(_minCardWidth, (w, c) => w > _cardWidthFor(c.text) ? w : _cardWidthFor(c.text));
     return Scaffold(
       appBar: AppBar(title: Text(story.title)),
       body: SafeArea(
@@ -39,16 +42,10 @@ class _ReadScreenState extends State<ReadScreen> {
                   padding: const EdgeInsets.all(32),
                   child: Wrap(
                     alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.end,
-                    runSpacing: 24,
+                    spacing: 12,
+                    runSpacing: 16,
                     children: [
-                      for (var j = 0; j < tokens.length; j++)
-                        Padding(
-                          padding: EdgeInsets.only(
-                            right: spaceAfter(tokens[j], j + 1 < tokens.length ? tokens[j + 1] : null) ? 14 : 2,
-                          ),
-                          child: _Word(story: story, token: tokens[j]),
-                        ),
+                      for (final card in cards) _Word(story: story, card: card, width: cardWidth),
                     ],
                   ),
                 ),
@@ -98,48 +95,64 @@ class _NavButton extends StatelessWidget {
 }
 
 const _pictoSize = 72.0;
+const _minCardWidth = 120.0;
+const _cardPadding = 12.0;
+const _wordStyle = TextStyle(fontSize: 36, height: 1.2, fontWeight: FontWeight.w700);
 
+double _cardWidthFor(String text) {
+  final painter = TextPainter(text: TextSpan(text: text, style: _wordStyle), textDirection: TextDirection.ltr)..layout();
+  return painter.width + 2 * _cardPadding + 6;
+}
+
+/// Chaque mot dans une carte de même hauteur : pictogramme (ou espace vide)
+/// en haut, mot en bas. La ponctuation va dans la carte du mot voisin.
 class _Word extends StatelessWidget {
-  const _Word({required this.story, required this.token});
+  const _Word({required this.story, required this.card, required this.width});
   final Story story;
-  final Token token;
+  final WordCard card;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
+    final token = card.word;
     // Un pronom non vérifié n'est relié à rien pour l'enfant.
-    final id = token.needsCheck ? null : token.characterId;
+    final id = token == null || token.needsCheck ? null : token.characterId;
     final character = story.character(id);
     final color = character == null ? null : characterColor(story.characterIndex(character.id));
-    final isPunct = token.pos == 'PUNCT';
 
     Widget top;
     if (character != null) {
       top = _CharacterBadge(name: character.name, color: color!);
-    } else if (token.shownPictogram != null && !isPunct) {
-      top = PictoImage(token.shownPictogram!, size: _pictoSize);
+    } else if (token?.shownPictogram != null) {
+      top = PictoImage(token!.shownPictogram!, size: _pictoSize);
     } else {
-      top = const SizedBox(height: _pictoSize);
+      top = const SizedBox(width: _pictoSize, height: _pictoSize);
     }
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        top,
-        const SizedBox(height: 6),
-        Container(
-          decoration: color == null
-              ? null
-              : BoxDecoration(border: Border(bottom: BorderSide(color: color, width: 4))),
-          child: Text(
-            token.text,
-            style: TextStyle(
-              fontSize: 40,
-              color: color,
+    return Container(
+      width: width,
+      padding: const EdgeInsets.fromLTRB(_cardPadding, 12, _cardPadding, 8),
+      decoration: BoxDecoration(
+        color: color == null ? Colors.white : Color.alphaBlend(color.withValues(alpha: 0.10), Colors.white),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color ?? const Color(0xFFCFD8DC), width: color == null ? 1.5 : 3),
+        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 4, offset: Offset(0, 2))],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(height: _pictoSize, child: Align(widthFactor: 1, child: top)),
+          const SizedBox(height: 8),
+          Text(
+            card.text,
+            maxLines: 1,
+            style: _wordStyle.copyWith(
+              color: color ?? Colors.black87,
               fontWeight: color == null ? FontWeight.w400 : FontWeight.w700,
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
